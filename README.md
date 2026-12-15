@@ -22,8 +22,8 @@ Levels 1 through 10 use a 4 × 4 board. Level 11 introduces 180° rotations and 
 
 - Winning awards one to three stars based on time remaining and move efficiency. Continue starts the next board. After level 15, Continue currently replays level 15.
 - When time runs out, choose Retry for a fresh layout or Back to Menu to leave the game.
-- [ProgressData](Assets/Scripts/ProgressData.cs) stores the highest unlocked level, best stars and fastest winning time per level in PlayerPrefs. Paused time is excluded. Move records are planned.
-- **Settings > Reset Progress** asks for confirmation before returning to level 1 and clearing stars and time records. Music and sound effect preferences are saved separately. Audio playback is still pending.
+- [ProgressData](Assets/Scripts/ProgressData.cs) stores the highest unlocked level in PlayerPrefs. Each level tracks best stars, fastest winning time and fewest moves in a win independently. Paused time is excluded.
+- **Settings > Reset Progress** asks for confirmation before returning to level 1 and clearing stars, times and move records. Music and sound effect preferences are saved separately. Audio playback is still pending.
 
 ## Planned progression
 

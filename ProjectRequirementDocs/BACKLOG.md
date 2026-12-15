@@ -25,12 +25,12 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 | Matching | Mouse and touch input reveal cards. A match requires the same icon and rotation. A flip takes 0.30 seconds and a match pulse takes 0.18 seconds. A mismatch waits 0.7 seconds before flipping back. |
 | Difficulty | The [level table](PRD.md#level-progression) lists all 15 boards. The timer reaches 15 seconds on level 10. Larger boards and rotations begin on level 11. |
 | HUD | The HUD shows level, time, moves and matches. The countdown turns orange and pulses in the last five seconds. |
-| Local saves | ProgressData stores the highest unlocked level, best stars and fastest winning time per level in PlayerPrefs. Reset clears stars and times and restores level 1. Sound preferences are separate. |
+| Local saves | ProgressData stores the highest unlocked level and each level's best stars, fastest win and fewest moves in PlayerPrefs. Reset clears all three records and restores level 1. Sound preferences are separate. |
 | Navigation | PLAY or CONTINUE opens the highest unlocked level. A win unlocks the next level up to 15. Continue starts the next board directly. Retry starts a fresh board at the same level. |
 
 ## Next work
 
-1. Add fewest moves per level. Derive total stars and completed levels from progress. Keep existing saves compatible.
+1. Verify compatibility with older saves, including records created before stars, times and moves were tracked.
 2. Build the scrollable map in issue 28. Use the level data to populate it and focus the current node.
 3. Follow the [planned map flow](PRD.md#planned-navigation-and-acceptance-criteria) after wins and losses. Let players replay unlocked levels without losing progress. Show completion after the final win. Continue currently restarts level 15.
 4. Address timing, input and screen layout risks. Then review visuals, audio, balance and release readiness.
@@ -103,3 +103,7 @@ Roadmap 2.1 is implemented. GameManager and ProgressData use LevelCatalog.Instan
 Roadmap 2.2 is implemented. [LevelSelection](../Assets/Scripts/LevelSelection.cs) accepts unlocked levels only. Load MainGame only when TrySelect returns true. MainGame consumes the request once. Retry keeps the active level. Main menu Continue and progress reset clear pending selections. The highest unlocked level stays in ProgressData.
 
 Roadmap 2.3 is implemented. ProgressData.GetBestTimeSeconds returns the fastest winning time in seconds or zero when no record exists. Treat zero as an empty record in future UI.
+
+Roadmap 2.4 is implemented. ProgressData.GetBestMoves returns the fewest moves in a win or zero when no record exists. A slower win can still improve the move record.
+
+Roadmap 2.5 is implemented. ProgressData.GetSummary() calculates total stars, maximum stars, completed levels, level count and completion percentage on demand. Read a fresh summary when the map opens or progress changes. No aggregate keys are stored.

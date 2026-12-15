@@ -329,7 +329,7 @@ public class GameManager : MonoBehaviour
 
         if (combinedScore >= 0.75f)
         {
-            return 3;
+            return ProgressSummary.StarsPerLevel;
         }
 
         if (combinedScore >= 0.45f)
@@ -729,6 +729,7 @@ public class GameManager : MonoBehaviour
         lastStarsEarned = CalculateStarRating(timeRatio, moveRatio);
         ProgressData.SetBestStarsIfHigher(currentLevel, lastStarsEarned);
         ProgressData.SetBestTimeIfFaster(currentLevel, timeLimit - timeRemaining);
+        ProgressData.SetBestMovesIfLower(currentLevel, moveCount);
 
         PlayLevelCompleteSound();
         ShowLevelComplete();

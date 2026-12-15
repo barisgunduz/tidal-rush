@@ -46,9 +46,17 @@ A win earns one to three stars. The score combines the fraction of time left wit
 | At least 0.45 and below 0.75 | 2 |
 | Below 0.45 | 1 |
 
-The result panel shows the current run's stars and remaining time. [ProgressData](../Assets/Scripts/ProgressData.cs) saves the highest unlocked level, best stars and fastest successful completion time per level in PlayerPrefs. Reset Progress returns the player to level 1 and clears star and time records while preserving audio preferences.
+The result panel shows the current run's stars and remaining time. [ProgressData](../Assets/Scripts/ProgressData.cs) saves the highest unlocked level and three independent records per level in PlayerPrefs. Reset Progress returns the player to level 1 and clears stars, times and move records while preserving audio preferences.
+
+Each win can improve the star rating, completion time or move count independently. Each two-card attempt counts as one move, including mismatches and the final match. Hints add no moves. The first win on a level with no move record sets the baseline. Only a win with fewer moves replaces it.
 
 Elapsed time is the level time limit minus the remaining countdown at the final match. It excludes pauses and includes time spent on hints and mismatches. Compare fractional seconds before display rounding. Only a faster win replaces a time record, independently of stars. Older saves gain their first time record on the next win for each level.
+
+## Progress totals
+
+Count each level's best stars once. A replay that raises a rating from two to three adds one star. Maximum stars equal the catalog size multiplied by three, currently 45. No separate totals are saved.
+
+Completion percentage is the number of completed levels divided by the catalog size, multiplied by 100. Each level before the highest unlocked level counts as complete because unlocks are sequential. Missing star records contribute zero stars. The highest unlocked level counts as complete once it has a winning star rating. Unlocking level 15 alone gives 14 of 15 completions. Winning it gives 100% completion even with fewer than 45 stars.
 
 ## Current navigation
 
@@ -70,7 +78,7 @@ The [level map](Screenshots/SS7%20-%20Level%20Map.png) will open from the main m
 
 Opening level 15 and completing it are separate milestones. A saved win on level 15 establishes completion. For example, with level 10 unlocked, replaying level 3 must leave levels 1 through 10 available even after a restart.
 
-The map will show personal best times. Add fewest moves per level while preserving existing saves. Calculate the total star count from each level's best result so repeated wins cannot inflate it.
+The map will show personal best times, move counts and the progress totals above.
 
 ## Scope and validation
 
