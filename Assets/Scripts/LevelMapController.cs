@@ -12,6 +12,7 @@ public sealed class LevelMapController : MonoBehaviour
     [SerializeField] private TextMeshProUGUI starCount;
     [SerializeField] private Button backButton;
     [SerializeField] private Button playButton;
+    [SerializeField] private Sprite retryIcon;
     [SerializeField] private Button settingsButton;
     [SerializeField] private RectTransform mapContent;
     [SerializeField] private LevelNodeUI levelNodePrefab;
@@ -20,6 +21,8 @@ public sealed class LevelMapController : MonoBehaviour
     private Vector2Int lastScreenSize;
     private RectTransform[] nodes;
     private ScrollRect mapScroll;
+    private bool startingLevel;
+    private int selectedLevel;
 
     private void Start()
     {
@@ -28,15 +31,23 @@ public sealed class LevelMapController : MonoBehaviour
         starCount.text = $"{progress.TotalStars}<color=#8B93A7> / {progress.MaxStars}</color>";
         mapScroll = mapContent.GetComponentInParent<ScrollRect>();
         int unlockedLevel = ProgressData.GetUnlockedLevel();
-        CreateLevelNodes(progress.LevelCount, unlockedLevel);
-        FocusLevel(unlockedLevel);
+        int? retry = LevelSelection.ConsumeRetry();
+        selectedLevel = retry ?? unlockedLevel;
+        if (retry.HasValue)
+        {
+            playButton.GetComponent<ButtonContent>().SetContent(retryIcon, "RETRY");
+        }
+
+        bool showMarker = retry.HasValue || ProgressData.GetBestStars(unlockedLevel) == 0;
+        CreateLevelNodes(progress.LevelCount, unlockedLevel, showMarker);
+        FocusLevel(selectedLevel);
 
         backButton.onClick.AddListener(() => SceneManager.LoadScene("MainMenu"));
         settingsButton.onClick.AddListener(() => SceneManager.LoadScene("Settings"));
-        playButton.onClick.AddListener(PlayLevel);
+        playButton.onClick.AddListener(() => PlayLevel(selectedLevel));
     }
 
-    private void CreateLevelNodes(int levelCount, int unlockedLevel)
+    private void CreateLevelNodes(int levelCount, int unlockedLevel, bool showMarker)
     {
         const float bottomPadding = 48f;
         const float topPadding = 64f;
@@ -44,7 +55,7 @@ public sealed class LevelMapController : MonoBehaviour
         float height = ((RectTransform)levelNodePrefab.transform).rect.height;
         float contentHeight = bottomPadding + topPadding + levelCount * height + (levelCount - 1) * gap;
         // The last marker needs headroom above the route. Other markers fit between bends.
-        if (unlockedLevel == levelCount && ProgressData.GetBestStars(unlockedLevel) == 0)
+        if (selectedLevel == levelCount && showMarker)
             contentHeight += 64f;
         mapContent.anchorMax = new Vector2(1f, 0f);
         mapContent.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, contentHeight);
@@ -54,7 +65,8 @@ public sealed class LevelMapController : MonoBehaviour
         {
             LevelNodeUI node = Instantiate(levelNodePrefab, mapContent);
             node.name = $"LevelNode_{level:00}";
-            node.Bind(level, ProgressData.GetBestStars(level), unlockedLevel, null);
+            node.Bind(level, ProgressData.GetBestStars(level), unlockedLevel,
+                showMarker && level == selectedLevel, PlayLevel);
 
             RectTransform rect = (RectTransform)node.transform;
             int index = level - 1;
@@ -90,12 +102,12 @@ public sealed class LevelMapController : MonoBehaviour
         mapScroll.verticalNormalizedPosition = travel > 0f ? Mathf.Clamp01(offset / travel) : 0f;
     }
 
-    private void PlayLevel()
+    private void PlayLevel(int level)
     {
-        if (LevelSelection.TrySelect(ProgressData.GetUnlockedLevel()))
-        {
-            SceneManager.LoadScene("MainGame");
-        }
+        if (startingLevel || !LevelSelection.TrySelect(level)) return;
+
+        startingLevel = true;
+        SceneManager.LoadScene("MainGame");
     }
 
     private void Update()
@@ -104,7 +116,7 @@ public sealed class LevelMapController : MonoBehaviour
             Screen.height != lastScreenSize.y)
         {
             FitSafeArea();
-            FocusLevel(ProgressData.GetUnlockedLevel());
+            FocusLevel(selectedLevel);
         }
     }
 

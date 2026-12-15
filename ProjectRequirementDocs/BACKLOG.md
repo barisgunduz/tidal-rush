@@ -26,12 +26,20 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 | Difficulty | The [level table](PRD.md#level-progression) lists all 15 boards. The timer reaches 15 seconds on level 10. Larger boards and rotations begin on level 11. |
 | HUD | The HUD shows level, time, moves and matches. The countdown turns orange and pulses in the last five seconds. |
 | Local saves | ProgressData stores the highest unlocked level and each level's best stars, fastest win and fewest moves in PlayerPrefs. Reset clears all three records and restores level 1. Sound preferences are separate. |
-| Navigation | PLAY or CONTINUE opens the highest unlocked level. A win unlocks the next level up to 15. Continue starts the next board directly. Retry starts a fresh board at the same level. |
+| Navigation | Main menu PLAY or CONTINUE opens LevelMap. Tap an unlocked node to start its board or use PLAY for the highest unlocked level. A win unlocks the next level up to 15. Continue and Level Map return to the map after a win. After a loss, Level Map selects the attempted level for Retry. Back to Menu exits directly. |
+
+## Session checkpoint
+
+Roadmap 4.1 through 4.4 are complete. Resume with **4.5, new level unlock animation**, in the [stage 4 checklist](codex-analysis.md#aşama-4-oyun-akışı). Continue one item at a time.
+
+GameManager.OnAllPairsMatched saves progress before the win panel opens. Compare the highest unlocked level before and after SetUnlockedLevelIfHigher. If it increased, pass that level to LevelMapController for a single reveal on return. Keep this separate from LevelSelection.ConsumeRetry(). Replays, losses, ordinary map visits and the final win must not trigger an unlock.
+
+Play Mode checks covered menu navigation, selecting levels 1 and 2, both win buttons, and retry after timeouts on both levels. The fresh-install label was simulated. Final-level and device checks remain open. Use isolated test progress for unlock tests.
 
 ## Next work
 
-1. Open LevelMap from MainMenu and start the chosen unlocked level from its node.
-2. Follow the [planned map flow](PRD.md#planned-navigation-and-acceptance-criteria) after wins and losses. Preserve unlocks during replay and return to the map after the final win. Continue currently restarts level 15.
+1. Animate the first unlock of a new level on the map.
+2. Verify replay progress, add the final completion screen and restore the correct screen after Settings.
 3. Address timing, input and screen layout risks. Then review visuals, audio, balance and release readiness.
 
 ## Issue register
@@ -41,7 +49,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 | ID | Status | Scope |
 |---|---|---|
 | 1 | Implemented | Current level indicator on the HUD. |
-| 2 | Reopened | Keep the result panels and show progress on the map after each round. A win should reveal earned stars and any new unlock. A loss should keep the same level selected for retry. |
+| 2 | Implemented | Both result panels lead to the map. Wins refresh saved stars and unlocks. Losses keep the attempted level selected for retry. Unlock animation is tracked in 4.5. |
 | 3 | Merged into 28 | Track the path and level selection together. |
 | 4 | Implemented | A single button reads PLAY on level 1 and CONTINUE after level 1. Settings contains the progress reset action. |
 | 5 | Implemented | Settings includes separate audio preferences, menu navigation and reset confirmation. |
@@ -50,7 +58,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 | 25 | Implemented, test pending | Pause blocks the timer and card selection. Resume, Back to Menu and both audio toggles are wired. Check pending animations and waits during pause. |
 | 26 | Implemented, test pending | Levels 1 to 3 grant 3 hints, 4 to 6 grant 2, 7 to 9 grant 1 and 10 onward grant 0. A hint reveals a random face-down pair for 1.5 seconds without adding a move. At zero the button dims and disables. Check pause and timeout during a hint. |
 | 27 | Implemented, balance pending | [Star scoring](PRD.md#stars-and-local-progress) uses time and move efficiency. The result shows this run's rating. ProgressData keeps the highest rating. |
-| 28 | Map implemented | [LevelMap](../Assets/Scenes/LevelMap.unity) follows [SS7](Screenshots/SS7%20-%20Level%20Map.png) with a live star total, scrollable route, node states and automatic focus. Menu links, node selection and round transitions belong to stage 4. |
+| 28 | Map implemented | [LevelMap](../Assets/Scenes/LevelMap.unity) follows [SS7](Screenshots/SS7%20-%20Level%20Map.png) with a live star total, scrollable route, node states and automatic focus. The main menu opens the map. Unlocked nodes start their boards. Both result panels offer a return to the map. |
 | 29 | Implemented | Settings and Pause share persistent SFX and music preferences. Audio playback is tracked under 8 and 16. |
 
 ### Visual design
@@ -62,7 +70,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 | 19 | Implemented | The lighthouse background and wave logo are available under Assets/Art. |
 | 20 | Review later | MainMenu uses the two-tone title, anchor divider and three buttons. Revisit the visual balance after the map and gameplay review. |
 | 21 | Partially implemented | Card.prefab already has the compass pattern. GameplayHUD includes the stat captions, frames, dividers, pause and hint controls. Compare Play Mode captures against SS2 and SS3 before changing layout or art. |
-| 22 | Implemented, follow-up needed | Win and fail panels are styled. Continue, Retry and Back to Menu are wired in GameManager and assigned in MainGame. BEST THIS LEVEL shows this run's matches. TIME REACHED shows zero on timeout. Revise those statistics. |
+| 22 | Implemented, follow-up needed | Win and fail panels are styled. Continue, Level Map and Back to Menu are wired in GameManager and assigned in MainGame. BEST THIS LEVEL shows this run's matches. TIME REACHED shows zero on timeout. Revise those statistics. |
 | 23 | Implemented | Settings uses the lighthouse background, audio panel and shared buttons. |
 | 24 | Decision pending | The countdown currently uses TextMeshPro with Manrope. Review digit stability and the digital numeral treatment in the mockups. |
 
@@ -84,7 +92,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 
 30. **Rounded sprites.** Image.Type.Sliced distorted rounded buttons and panels into capsules. Use Image.Type.Simple with sprites baked at final display size in Assets/UI/Generated. Reuse ButtonPrimaryTeal and ButtonSecondarySlate.
 31. **Layered buttons.** Enable Raycast Target on exactly one layer and assign that graphic to the Button's targetGraphic. Check a real click or raycast. Calling onClick.Invoke() bypasses hit testing.
-32. **HUD visibility.** Complete, Failed and Pause hide GameplayHUD explicitly. Restore it on resume, retry or continue. Reuse that mechanism for new panels to avoid bleed-through.
+32. **HUD visibility.** Complete, Failed and Pause hide GameplayHUD explicitly. Restore it on resume or retry. Reuse that mechanism for new panels to avoid bleed-through.
 33. **TextMeshPro migration complete.** All scenes use Manrope SDF assets. Both shared button prefabs use SemiBold. Keep legacy UI.Text out of new UI. Verify small text on a device.
 
 ## Verification queue
@@ -111,8 +119,8 @@ Roadmap 2.6 passed 12 isolated compatibility checks using in-memory records. An 
 
 Roadmap 3.1 is implemented. LevelMap uses a full-screen lighthouse with controls inside the safe area. Back opens MainMenu, Play starts the highest unlocked level and Settings opens the existing settings scene. Settings still returns to MainMenu until roadmap 4.8.
 
-Roadmap 3.2 through 3.6 is implemented. The map creates a [LevelNode](../Assets/Prefabs/UI/LevelNode.prefab) for each catalog entry inside a vertically clamped ScrollRect. Each node has one circular 136 px touch target. LevelNodeUI.Bind(levelNumber, bestStars, unlockedLevel, selectLevel) takes the highest unlocked level number. Earlier wins show checks even if an old save has no stars. The selection callback is unused until stage 4.
+Roadmap 3.2 through 3.6 is implemented. The map creates a [LevelNode](../Assets/Prefabs/UI/LevelNode.prefab) for each catalog entry inside a vertically clamped ScrollRect. Each node has one circular 136 px touch target. LevelNodeUI.Bind(levelNumber, bestStars, unlockedLevel, current, selectLevel) takes the highest unlocked level number. Earlier wins show checks even if an old save has no stars. The selection callback passes the tapped level number to LevelMapController.
 
-Roadmap 3.7 through 3.10 is implemented. The CURRENT marker uses teal and off-white to reserve orange for warnings. Each node shows up to three saved stars. [LevelRouteGraphic](../Assets/Scripts/UI/LevelRouteGraphic.cs) draws the unlocked and locked segments behind the buttons. Focus follows the highest unlocked level on entry and screen changes. The final win replaces the marker with a check.
+Roadmap 3.7 through 3.10 is implemented. The CURRENT marker uses teal and off-white to reserve orange for warnings. Each node shows up to three saved stars. [LevelRouteGraphic](../Assets/Scripts/UI/LevelRouteGraphic.cs) draws the unlocked and locked segments behind the buttons. Focus follows the selected level on entry and screen changes. LevelSelection.ConsumeRetry() supplies a one-time override after a loss. The final win replaces the marker with a check.
 
 Play Mode checks covered all 15 focus positions, route colors, star and lock states, raycasts and scrolling. Camera previews included portrait phone and tablet proportions. Real device checks remain open.

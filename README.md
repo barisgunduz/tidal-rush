@@ -8,7 +8,7 @@ Tidal Rush is a portrait memory game for mobile. Find every pair before time run
 2. Run `git lfs install` before cloning the repository. If you already have a checkout, run `git lfs pull` from the repository root to fetch the tracked assets.
 3. In Unity Hub, add the folder containing `Assets`, `Packages` and `ProjectSettings`. Open it and let Unity finish importing assets and resolving packages.
 4. Keep the active build target on **Standalone** for development. iOS is the intended release platform. Selecting iOS without the support module can block Play Mode.
-5. Open [MainMenu.unity](Assets/Scenes/MainMenu.unity), set the Game view to **9:16** and enter Play Mode. Select **PLAY** on a fresh save or **CONTINUE** to load the highest unlocked level.
+5. Open [MainMenu.unity](Assets/Scenes/MainMenu.unity), set the Game view to **9:16** and enter Play Mode. Select **PLAY** on a fresh save or **CONTINUE** on a returning save to open the level map.
 
 ## How to play
 
@@ -20,14 +20,14 @@ Levels 1 through 10 use a 4 × 4 board. Level 11 introduces 180° rotations and 
 
 ## Progress and saves
 
-- Winning awards one to three stars based on time remaining and move efficiency. Continue starts the next board. After level 15, Continue currently replays level 15.
-- When time runs out, choose Retry for a fresh layout or Back to Menu to leave the game.
+- Winning awards one to three stars based on time remaining and move efficiency. On the win panel, **CONTINUE** and **LEVEL MAP** return to the map, including after level 15.
+- When time runs out, choose **LEVEL MAP** to return to the attempted level, then **RETRY** to start a fresh board. **BACK TO MENU** exits directly to the main menu.
 - [ProgressData](Assets/Scripts/ProgressData.cs) stores the highest unlocked level in PlayerPrefs. Each level tracks best stars, fastest winning time and fewest moves in a win independently. Paused time is excluded.
 - **Settings > Reset Progress** asks for confirmation before returning to level 1 and clearing stars, times and move records. Music and sound effect preferences are saved separately. Audio playback is still pending.
 
 ## Planned progression
 
-Open [LevelMap.unity](Assets/Scenes/LevelMap.unity) directly in the Editor. The map focuses the highest unlocked level. Drag the route to see completed levels, best stars and locks. **PLAY** starts the highest unlocked level. The main menu still opens gameplay directly. [Starting a board from a node and returning to the map after a round](ProjectRequirementDocs/PRD.md#planned-navigation-and-acceptance-criteria) are planned for stage 4.
+[LevelMap](Assets/Scenes/LevelMap.unity) normally focuses the highest unlocked level. Drag the route to see completed levels, best stars and locks. Tap any unlocked node to start that board. **PLAY** starts the highest unlocked level. After a loss, **RETRY** targets the attempted level even during a replay.
 
 ## Project guide
 

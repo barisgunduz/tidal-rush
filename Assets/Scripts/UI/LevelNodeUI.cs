@@ -29,11 +29,10 @@ public sealed class LevelNodeUI : MonoBehaviour, ICanvasRaycastFilter
         GetComponent<Button>().onClick.AddListener(SelectLevel);
     }
 
-    public void Bind(int levelNumber, int bestStars, int unlockedLevel, Action<int> selectLevel)
+    public void Bind(int levelNumber, int bestStars, int unlockedLevel, bool current, Action<int> selectLevel)
     {
         bool unlocked = levelNumber <= unlockedLevel;
         bool completed = levelNumber < unlockedLevel || (unlocked && bestStars > 0);
-        bool current = unlocked && !completed;
         LevelNumber = levelNumber;
         levelLabel.text = levelNumber.ToString();
         onSelected = selectLevel;

@@ -619,10 +619,10 @@ Bu aşamada yalnızca proje dokümanlarını güncelleyeceğiz. Mevcut kod, sahn
 
 ## Aşama 4. Oyun akışı
 
-- [ ] 4.1 Ana menüden haritaya geçiş
-- [ ] 4.2 Haritadan seçilen bölümü başlatma
-- [ ] 4.3 Kazanma sonrasında haritaya dönüş
-- [ ] 4.4 Kaybetme sonrasında haritaya dönüş
+- [x] 4.1 Ana menüden haritaya geçiş
+- [x] 4.2 Haritadan seçilen bölümü başlatma
+- [x] 4.3 Kazanma sonrasında haritaya dönüş
+- [x] 4.4 Kaybetme sonrasında haritaya dönüş
 - [ ] 4.5 Yeni bölüm kilidi açılma animasyonu
 - [ ] 4.6 Önceki bölümleri yeniden oynama
 - [ ] 4.7 Son bölüm tamamlanma ekranı

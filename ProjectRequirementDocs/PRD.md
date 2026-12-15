@@ -60,13 +60,13 @@ Completion percentage is the number of completed levels divided by the catalog s
 
 ## Current navigation
 
-MainMenu shows PLAY at level 1 and CONTINUE after unlocking level 2. Both load MainGame at the highest unlocked level. A win unlocks the next level up to level 15. Continue starts the next board directly and currently repeats level 15 after the final win. A loss offers Retry and Back to Menu. The map link on the win panel is visual only.
+MainMenu shows PLAY at level 1 and CONTINUE after unlocking level 2. Both clear any pending level selection and open LevelMap. A win unlocks the next level up to level 15. The win panel shows the round result. CONTINUE and LEVEL MAP both return to the map with updated progress, including after the final win. A loss offers LEVEL MAP and BACK TO MENU. LEVEL MAP focuses the attempted level and offers RETRY for that board. Previous wins, stars and unlocks are preserved.
 
-Open LevelMap directly in the Editor to view the scrollable catalog. The map focuses the highest unlocked level within the scroll limits. A teal route connects unlocked levels. Gray segments lead to locked levels. Completed nodes show a check and their best stars. A white ring and a teal CURRENT marker identify the next unfinished level. After the final win the map focuses the last node, shows its check and hides the marker. PLAY starts the highest unlocked board.
+LevelMap normally focuses the highest unlocked level within the scroll limits. A teal route connects unlocked levels. Gray segments lead to locked levels. Completed nodes show a check and their best stars. A white ring and a teal CURRENT marker identify the selected level, including a previously completed level selected for retry. After the final win the map focuses the last node, shows its check and hides the marker. Tapping an unlocked node starts that board without changing the highest unlocked level. PLAY starts the highest unlocked board.
 
 ## Planned navigation and acceptance criteria
 
-The [level map](Screenshots/SS7%20-%20Level%20Map.png) will open from the main menu and after every completed round, including losses. Keep the result panels for the round summary. Show the player's position on the map before starting another board.
+The [level map](Screenshots/SS7%20-%20Level%20Map.png) is available from both result panels. Keep the result panels for the round summary. Show the player's position on the map before starting another board.
 
 | Event | Expected map behavior |
 |---|---|

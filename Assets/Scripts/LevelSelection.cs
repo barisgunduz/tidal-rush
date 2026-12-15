@@ -1,9 +1,23 @@
 using UnityEngine;
 
-// A one-time request for the next MainGame load. Retry uses the active board.
+// One-time requests between the map and gameplay. Neither changes saved progress.
 public static class LevelSelection
 {
     private static int? pendingLevel;
+    private static int? pendingRetry;
+
+    public static void ReturnAfterLoss(int level)
+    {
+        Clear();
+        pendingRetry = level;
+    }
+
+    public static int? ConsumeRetry()
+    {
+        int? retry = pendingRetry;
+        pendingRetry = null;
+        return retry >= 1 && retry <= ProgressData.GetUnlockedLevel() ? retry : null;
+    }
 
     public static bool TrySelect(int level)
     {
@@ -30,5 +44,6 @@ public static class LevelSelection
     public static void Clear()
     {
         pendingLevel = null;
+        pendingRetry = null;
     }
 }

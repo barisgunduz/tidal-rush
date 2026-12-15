@@ -42,11 +42,13 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Sprite starFilledSprite;
     [SerializeField] private Sprite starOutlineSprite;
     [SerializeField] private Button continueButton;
+    [SerializeField] private Button levelMapLink;
     [SerializeField] private GameObject levelFailedPanel;
     [SerializeField] private TextMeshProUGUI levelFailedBestText;
     [SerializeField] private TextMeshProUGUI levelFailedLevelText;
     [SerializeField] private TextMeshProUGUI levelFailedTimeReachedText;
-    [SerializeField] private Button retryButton;
+    [UnityEngine.Serialization.FormerlySerializedAs("retryButton")]
+    [SerializeField] private Button failedMapButton;
     [SerializeField] private Button backToMenuButton;
     // Full screen art backdrop shown behind the end panels, since the panels
     // themselves are small centered boxes, not full screen. Toggled with
@@ -165,9 +167,14 @@ public class GameManager : MonoBehaviour
             continueButton.onClick.AddListener(OnContinueClicked);
         }
 
-        if (retryButton != null)
+        if (levelMapLink != null)
         {
-            retryButton.onClick.AddListener(OnRetryClicked);
+            levelMapLink.onClick.AddListener(OnContinueClicked);
+        }
+
+        if (failedMapButton != null)
+        {
+            failedMapButton.onClick.AddListener(OnFailedMapClicked);
         }
 
         if (backToMenuButton != null)
@@ -868,14 +875,13 @@ public class GameManager : MonoBehaviour
 
     public void OnContinueClicked()
     {
-        currentLevel = Mathf.Min(currentLevel + 1, ProgressData.GetUnlockedLevel());
-        LoadLevelData();
-        SpawnGrid();
+        SceneManager.LoadScene("LevelMap");
     }
 
-    public void OnRetryClicked()
+    private void OnFailedMapClicked()
     {
-        SpawnGrid();
+        LevelSelection.ReturnAfterLoss(currentLevel);
+        SceneManager.LoadScene("LevelMap");
     }
 
     public void OnBackToMenuClicked()
