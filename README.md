@@ -27,7 +27,7 @@ Levels 1 through 10 use a 4 × 4 board. Level 11 introduces 180° rotations and 
 
 ## Planned progression
 
-The [planned level map](ProjectRequirementDocs/PRD.md#planned-navigation-and-acceptance-criteria) will show progress after wins and losses and allow replays of unlocked levels. The current build opens gameplay directly from the menu.
+Open [LevelMap.unity](Assets/Scenes/LevelMap.unity) directly in the Editor to preview the live star total, Back, Settings and Play. Play opens the highest unlocked level. The main menu still opens gameplay directly. The [scrollable path, replay selection and post-round map flow](ProjectRequirementDocs/PRD.md#planned-navigation-and-acceptance-criteria) are pending.
 
 ## Project guide
 
@@ -35,7 +35,7 @@ The game uses C#, URP 2D, the new Input System and TextMeshPro with Manrope SDF 
 
 | Location | Contents |
 |---|---|
-| [Scenes](Assets/Scenes/) | MainMenu, MainGame and Settings |
+| [Scenes](Assets/Scenes/) | MainMenu, MainGame, Settings and LevelMap |
 | [Scripts](Assets/Scripts/) | GameManager, card behavior, menu controllers and local preferences |
 | [Level assets](Assets/ScriptableObjects/) | One LevelData asset per level with its number, time limit, rows and columns |
 | [Prefabs](Assets/Prefabs/) | The shared card and UI buttons |

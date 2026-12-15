@@ -4,7 +4,7 @@
 
 ## Current build
 
-The project uses Unity 6000.5.9f1, URP 2D and the new Input System. Keep the Editor on Standalone for development. The three scenes in build order are MainMenu, MainGame and Settings.
+The project uses Unity 6000.5.9f1, URP 2D and the new Input System. Keep the Editor on Standalone for development. The scenes in build order are MainMenu, MainGame, Settings and LevelMap.
 
 The status below reflects code, serialized assets and Editor references. Play Mode and device verification remain separate tasks. Roadmap numbers such as 1.1 refer to the analysis. The single numbers in the issue register preserve references from code and project instructions.
 
@@ -30,8 +30,8 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 
 ## Next work
 
-1. Verify compatibility with older saves, including records created before stars, times and moves were tracked.
-2. Build the scrollable map in issue 28. Use the level data to populate it and focus the current node.
+1. Add vertical scrolling to MapArea in the LevelMap scene.
+2. Populate the map with LevelNode instances from the catalog, style the node states, connect the route and focus the current node.
 3. Follow the [planned map flow](PRD.md#planned-navigation-and-acceptance-criteria) after wins and losses. Let players replay unlocked levels without losing progress. Show completion after the final win. Continue currently restarts level 15.
 4. Address timing, input and screen layout risks. Then review visuals, audio, balance and release readiness.
 
@@ -51,7 +51,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 | 25 | Implemented, test pending | Pause blocks the timer and card selection. Resume, Back to Menu and both audio toggles are wired. Check pending animations and waits during pause. |
 | 26 | Implemented, test pending | Levels 1 to 3 grant 3 hints, 4 to 6 grant 2, 7 to 9 grant 1 and 10 onward grant 0. A hint reveals a random face-down pair for 1.5 seconds without adding a move. At zero the button dims and disables. Check pause and timeout during a hint. |
 | 27 | Implemented, balance pending | [Star scoring](PRD.md#stars-and-local-progress) uses time and move efficiency. The result shows this run's rating. ProgressData keeps the highest rating. |
-| 28 | Open | [SS7](Screenshots/SS7%20-%20Level%20Map.png) shows the intended route, locks, marker and stars. LevelMapLink in the win panel is visual only. The map and selection UI are pending. Use ProgressData.GetBestStars for completed nodes and LevelSelection.TrySelect before launching a board. |
+| 28 | In progress | [LevelMap](../Assets/Scenes/LevelMap.unity) has the [SS7](Screenshots/SS7%20-%20Level%20Map.png) header with a live star total in place of energy, a reserved MapArea and navigation. The node prefab is ready. Scrolling, node placement, state styling, the path and links from the menu and results are pending. |
 | 29 | Implemented | Settings and Pause share persistent SFX and music preferences. Audio playback is tracked under 8 and 16. |
 
 ### Visual design
@@ -86,7 +86,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 30. **Rounded sprites.** Image.Type.Sliced distorted rounded buttons and panels into capsules. Use Image.Type.Simple with sprites baked at final display size in Assets/UI/Generated. Reuse ButtonPrimaryTeal and ButtonSecondarySlate.
 31. **Layered buttons.** Enable Raycast Target on exactly one layer and assign that graphic to the Button's targetGraphic. Check a real click or raycast. Calling onClick.Invoke() bypasses hit testing.
 32. **HUD visibility.** Complete, Failed and Pause hide GameplayHUD explicitly. Restore it on resume, retry or continue. Reuse that mechanism for new panels to avoid bleed-through.
-33. **TextMeshPro migration complete.** All three scenes use Manrope Regular and SemiBold SDF assets. Both shared button prefabs use SemiBold. Keep legacy UI.Text out of new UI. Verify small text on a device.
+33. **TextMeshPro migration complete.** All scenes use Manrope SDF assets. Both shared button prefabs use SemiBold. Keep legacy UI.Text out of new UI. Verify small text on a device.
 
 ## Verification queue
 
@@ -107,3 +107,9 @@ Roadmap 2.3 is implemented. ProgressData.GetBestTimeSeconds returns the fastest 
 Roadmap 2.4 is implemented. ProgressData.GetBestMoves returns the fewest moves in a win or zero when no record exists. A slower win can still improve the move record.
 
 Roadmap 2.5 is implemented. ProgressData.GetSummary() calculates total stars, maximum stars, completed levels, level count and completion percentage on demand. Read a fresh summary when the map opens or progress changes. No aggregate keys are stored.
+
+Roadmap 2.6 passed 12 isolated compatibility checks using in-memory records. An upgrade on a real device remains untested.
+
+Roadmap 3.1 is implemented. LevelMap uses a full-screen lighthouse with controls inside the safe area. Back opens MainMenu, Play starts the highest unlocked level and Settings opens the existing settings scene. Settings still returns to MainMenu until roadmap 4.8.
+
+Roadmap 3.2 is implemented. The [LevelNode prefab](../Assets/Prefabs/UI/LevelNode.prefab) uses a circular 136 px touch target, a Manrope number and three star slots. Bind each instance with LevelNodeUI.Bind(levelNumber, bestStars, unlocked, selectLevel). The callback reports the selected number to the map. Test instances were limited to Play Mode.
