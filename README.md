@@ -27,7 +27,7 @@ Levels 1 through 10 use a 4 × 4 board. Level 11 introduces 180° rotations and 
 
 ## Planned progression
 
-Open [LevelMap.unity](Assets/Scenes/LevelMap.unity) directly in the Editor to preview the live star total, Back, Settings and Play. Play opens the highest unlocked level. The main menu still opens gameplay directly. The [scrollable path, replay selection and post-round map flow](ProjectRequirementDocs/PRD.md#planned-navigation-and-acceptance-criteria) are pending.
+Open [LevelMap.unity](Assets/Scenes/LevelMap.unity) directly in the Editor. The map focuses the highest unlocked level. Drag the route to see completed levels, best stars and locks. **PLAY** starts the highest unlocked level. The main menu still opens gameplay directly. [Starting a board from a node and returning to the map after a round](ProjectRequirementDocs/PRD.md#planned-navigation-and-acceptance-criteria) are planned for stage 4.
 
 ## Project guide
 

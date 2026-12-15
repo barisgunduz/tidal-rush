@@ -30,10 +30,9 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 
 ## Next work
 
-1. Add vertical scrolling to MapArea in the LevelMap scene.
-2. Populate the map with LevelNode instances from the catalog, style the node states, connect the route and focus the current node.
-3. Follow the [planned map flow](PRD.md#planned-navigation-and-acceptance-criteria) after wins and losses. Let players replay unlocked levels without losing progress. Show completion after the final win. Continue currently restarts level 15.
-4. Address timing, input and screen layout risks. Then review visuals, audio, balance and release readiness.
+1. Open LevelMap from MainMenu and start the chosen unlocked level from its node.
+2. Follow the [planned map flow](PRD.md#planned-navigation-and-acceptance-criteria) after wins and losses. Preserve unlocks during replay and return to the map after the final win. Continue currently restarts level 15.
+3. Address timing, input and screen layout risks. Then review visuals, audio, balance and release readiness.
 
 ## Issue register
 
@@ -51,7 +50,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 | 25 | Implemented, test pending | Pause blocks the timer and card selection. Resume, Back to Menu and both audio toggles are wired. Check pending animations and waits during pause. |
 | 26 | Implemented, test pending | Levels 1 to 3 grant 3 hints, 4 to 6 grant 2, 7 to 9 grant 1 and 10 onward grant 0. A hint reveals a random face-down pair for 1.5 seconds without adding a move. At zero the button dims and disables. Check pause and timeout during a hint. |
 | 27 | Implemented, balance pending | [Star scoring](PRD.md#stars-and-local-progress) uses time and move efficiency. The result shows this run's rating. ProgressData keeps the highest rating. |
-| 28 | In progress | [LevelMap](../Assets/Scenes/LevelMap.unity) has the [SS7](Screenshots/SS7%20-%20Level%20Map.png) header with a live star total in place of energy, a reserved MapArea and navigation. The node prefab is ready. Scrolling, node placement, state styling, the path and links from the menu and results are pending. |
+| 28 | Map implemented | [LevelMap](../Assets/Scenes/LevelMap.unity) follows [SS7](Screenshots/SS7%20-%20Level%20Map.png) with a live star total, scrollable route, node states and automatic focus. Menu links, node selection and round transitions belong to stage 4. |
 | 29 | Implemented | Settings and Pause share persistent SFX and music preferences. Audio playback is tracked under 8 and 16. |
 
 ### Visual design
@@ -112,4 +111,8 @@ Roadmap 2.6 passed 12 isolated compatibility checks using in-memory records. An 
 
 Roadmap 3.1 is implemented. LevelMap uses a full-screen lighthouse with controls inside the safe area. Back opens MainMenu, Play starts the highest unlocked level and Settings opens the existing settings scene. Settings still returns to MainMenu until roadmap 4.8.
 
-Roadmap 3.2 is implemented. The [LevelNode prefab](../Assets/Prefabs/UI/LevelNode.prefab) uses a circular 136 px touch target, a Manrope number and three star slots. Bind each instance with LevelNodeUI.Bind(levelNumber, bestStars, unlocked, selectLevel). The callback reports the selected number to the map. Test instances were limited to Play Mode.
+Roadmap 3.2 through 3.6 is implemented. The map creates a [LevelNode](../Assets/Prefabs/UI/LevelNode.prefab) for each catalog entry inside a vertically clamped ScrollRect. Each node has one circular 136 px touch target. LevelNodeUI.Bind(levelNumber, bestStars, unlockedLevel, selectLevel) takes the highest unlocked level number. Earlier wins show checks even if an old save has no stars. The selection callback is unused until stage 4.
+
+Roadmap 3.7 through 3.10 is implemented. The CURRENT marker uses teal and off-white to reserve orange for warnings. Each node shows up to three saved stars. [LevelRouteGraphic](../Assets/Scripts/UI/LevelRouteGraphic.cs) draws the unlocked and locked segments behind the buttons. Focus follows the highest unlocked level on entry and screen changes. The final win replaces the marker with a check.
+
+Play Mode checks covered all 15 focus positions, route colors, star and lock states, raycasts and scrolling. Camera previews included portrait phone and tablet proportions. Real device checks remain open.

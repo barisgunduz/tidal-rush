@@ -606,16 +606,16 @@ Bu aşamada yalnızca proje dokümanlarını güncelleyeceğiz. Mevcut kod, sahn
 
 ## Aşama 3. Bölüm haritası
 
-- [ ] 3.1 LevelMap sahnesi
-- [ ] 3.2 LevelNode prefabı
-- [ ] 3.3 Dikey kaydırılabilir harita
-- [ ] 3.4 Dinamik bölüm oluşturma
-- [ ] 3.5 Kilitli bölüm görünümü
-- [ ] 3.6 Tamamlanmış bölüm görünümü
-- [ ] 3.7 Aktif bölüm göstergesi
-- [ ] 3.8 Yıldız gösterimi
-- [ ] 3.9 Bölüm bağlantı yolları
-- [ ] 3.10 Otomatik odaklanma
+- [x] 3.1 LevelMap sahnesi
+- [x] 3.2 LevelNode prefabı
+- [x] 3.3 Dikey kaydırılabilir harita
+- [x] 3.4 Dinamik bölüm oluşturma
+- [x] 3.5 Kilitli bölüm görünümü
+- [x] 3.6 Tamamlanmış bölüm görünümü
+- [x] 3.7 Aktif bölüm göstergesi
+- [x] 3.8 Yıldız gösterimi
+- [x] 3.9 Bölüm bağlantı yolları
+- [x] 3.10 Otomatik odaklanma
 
 ## Aşama 4. Oyun akışı
 
