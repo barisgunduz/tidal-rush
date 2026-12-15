@@ -14,7 +14,7 @@ Tidal Rush ties into a nautical visual language (waves, tides, timing) which mir
 - Short instructions, no long onboarding text
 - Slightly competitive in framing (best time, personal record) without being aggressive
 - No slang, no forced humor, no filler words
-- No em dashes anywhere, in code comments, UI text, or documentation. Use a plain hyphen (-) for a break in a sentence, or a colon (:) when introducing an explanation
+- Avoid em dashes, en dashes and semicolons in prose.
 
 ## Color Palette
 
@@ -33,12 +33,19 @@ Tidal Rush ties into a nautical visual language (waves, tides, timing) which mir
 
 Usage rule: teal is the calm, positive color (matches, progress, confirm actions). Orange is reserved for urgency only (last 5 seconds of the timer, fail warnings). Do not use orange decoratively, it should always signal time pressure.
 
-Face-down cards use the original dark card back colors (default and hover/active) listed above. Face-up (flipped) cards use the cream background and navy icon tint listed above instead, this was adopted after the approved external design pass and should be treated as the current standard, not the original all-dark card back and off-white icon combination described in earlier drafts of this document.
+Face-down cards use the slate blue shades above. Face-up cards use a cream background and deep navy icons.
 
 ## Typography
-- Headings: Manrope, SemiBold weight, confirmed and implemented. Poppins was tried first but showed a font rendering issue in Unity (glyphs displayed with an incorrect script/language mapping), so this project has standardized on Manrope for all headings going forward
-- Body and UI text: a neutral, highly legible sans serif, for example Inter, regular weight. Not yet swapped in as a real font asset, currently still rendering on Unity's default runtime font, this remains an open item
-- Numbers (timer, score) should use a font or numeral style with consistent digit width (tabular numerals) so the countdown does not visually jitter as digits change. The approved mockups show a distinct digital/LCD style numeral treatment for the timer specifically, this has not yet been decided on or implemented, still an open style decision
+
+Use TextMeshProUGUI with the existing [Manrope SDF assets](../Assets/Fonts/Manrope/) on all screens and shared buttons. The migration is complete across MainMenu, MainGame, Settings and both shared button prefabs.
+
+| Role | Font asset |
+|---|---|
+| Headings and primary button labels | `Manrope-SemiBold SDF` |
+| Body copy and supporting text | `Manrope-Regular SDF` |
+| Gameplay countdown | `Manrope-SemiBold SDF` |
+
+Keep the countdown stable as digits change. Check digit width and alignment at transitions such as 00:10 to 00:09. The digital numerals in [SS3](Screenshots/SS3%20-%20Gameplay%20-%20In%20progress.png) remain a design option under [backlog item 24](BACKLOG.md). Keep Manrope for the timer pending that decision.
 
 ## Iconography and Symbol Set
 Default card symbol set follows a light nautical theme:
@@ -53,7 +60,7 @@ Default card symbol set follows a light nautical theme:
 
 Symbols should be simple, single color line or flat icons, readable at small mobile card sizes (roughly 70 to 90 px). Avoid detailed illustration style, it will not read clearly at that scale.
 
-These 8 symbols are the gameplay card icon set only. The project also uses a small set of separate UI action icons, not part of the card matching symbol pool: gear-hammer.png (Settings) and exit-door.png (Quit). These are stored in the same Assets/Sprites/Icons folder as the gameplay symbols but serve a different, menu-navigation purpose, do not confuse them with the 8 card symbols above when referencing "the icon set" in future prompts.
+Keep UI icons such as Settings, Quit, Pause, Hint and stars separate from the eight matching symbols. Both sets live in `Assets/Sprites/Icons`.
 
 ## Layout and Spacing System
 This section defines fixed, reusable layout values so every screen is built to the same proportions instead of being re-derived by eye from a mockup each time. All values are expressed against the established reference canvas of 941 wide by 1672 tall, the same reference already used for Main Menu and Settings. Scale proportionally for any other resolution, never re-guess these ratios per screen.
@@ -92,7 +99,7 @@ Two illustration assets were produced externally (via AI design tools) and appro
 - Assets/Art/Backgrounds/bg_lighthouse_scene.png: a full screen nautical night scene (lighthouse on a cliff, dark navy sea and sky, moonlit water) used as the background on the Main Menu, Level Complete, and Level Failed screens
 - Assets/Art/Logos/logo_wave.png: a standalone stylized teal wave mark, transparent background, used as a logo graphic above the "Tidal Rush" title on the Main Menu
 
-Both assets are treated as final art for these screens, not placeholders, unless a future design pass replaces them.
+Both assets are approved for these screens. Settings also uses the lighthouse background with a dark overlay.
 
 ## App Icon Direction
 Dark navy background, a single bold symbol (compass or anchor), teal accent line work, no text on the icon itself. Should read clearly at the smallest iOS icon size.

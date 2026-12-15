@@ -1,26 +1,20 @@
 using UnityEngine;
 
-// Central owner of locally saved player progress. Shared by GameManager
-// (which advances it) and MainMenuController (which reads and resets it),
-// since MainMenu has no GameManager instance to delegate to.
+// Shared by gameplay, the main menu and Settings.
 public static class ProgressData
 {
     private const string UnlockedLevelKey = "TidalRush.UnlockedLevel";
     private const string BestStarsKeyPrefix = "TidalRush.BestStars.";
-
-    // Mirrors GameManager's own MaxLevel constant (Level_15.asset is the
-    // highest currently authored level). Duplicated rather than shared,
-    // following this project's existing per-class constant convention
-    // (see GameManager's HexColor duplication note).
-    private const int MaxLevel = 15;
+    private const string BestTimeSecondsKeyPrefix = "TidalRush.BestTimeSeconds.";
 
     public static int GetUnlockedLevel()
     {
-        return PlayerPrefs.GetInt(UnlockedLevelKey, 1);
+        return Mathf.Clamp(PlayerPrefs.GetInt(UnlockedLevelKey, 1), 1, LevelCatalog.Instance.Count);
     }
 
     public static void SetUnlockedLevelIfHigher(int newlyUnlockedLevel)
     {
+        newlyUnlockedLevel = Mathf.Min(newlyUnlockedLevel, LevelCatalog.Instance.Count);
         if (newlyUnlockedLevel <= GetUnlockedLevel())
         {
             return;
@@ -46,13 +40,40 @@ public static class ProgressData
         PlayerPrefs.Save();
     }
 
+    // Zero means no timed win has been recorded, including on older saves.
+    public static float GetBestTimeSeconds(int level)
+    {
+        return PlayerPrefs.GetFloat(BestTimeSecondsKeyPrefix + level, 0f);
+    }
+
+    public static void SetBestTimeIfFaster(int level, float elapsedSeconds)
+    {
+        if (level < 1 || level > LevelCatalog.Instance.Count ||
+            !float.IsFinite(elapsedSeconds) || elapsedSeconds <= 0f)
+        {
+            return;
+        }
+
+        float best = GetBestTimeSeconds(level);
+        if (best > 0f && elapsedSeconds >= best)
+        {
+            return;
+        }
+
+        PlayerPrefs.SetFloat(BestTimeSecondsKeyPrefix + level, elapsedSeconds);
+        PlayerPrefs.Save();
+    }
+
     public static void ResetProgress()
     {
+        LevelSelection.Clear();
+        int levelCount = LevelCatalog.Instance.Count;
         PlayerPrefs.SetInt(UnlockedLevelKey, 1);
 
-        for (int level = 1; level <= MaxLevel; level++)
+        for (int level = 1; level <= levelCount; level++)
         {
             PlayerPrefs.DeleteKey(BestStarsKeyPrefix + level);
+            PlayerPrefs.DeleteKey(BestTimeSecondsKeyPrefix + level);
         }
 
         PlayerPrefs.Save();

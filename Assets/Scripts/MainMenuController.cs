@@ -65,6 +65,7 @@ public class MainMenuController : MonoBehaviour
 
     public void OnContinueClicked()
     {
+        LevelSelection.Clear();
         SceneManager.LoadScene("MainGame");
     }
 

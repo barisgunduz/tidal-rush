@@ -11,10 +11,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GameObject cardPrefab;
 
     [Header("Level Data")]
-    // Testing hook: set which level to load in the Inspector. A real level
-    // select screen will replace this later.
     public int currentLevel = 1;
-    [SerializeField] private LevelData[] levelDatabase;
 
     [Header("Grid")]
     [SerializeField] private float cellSpacing = 0.15f;
@@ -138,14 +135,6 @@ public class GameManager : MonoBehaviour
     // timer, while isPaused is the explicit player pause and must freeze it.
     private bool isPaused;
 
-    // Furthest level unlocked for play, persisted locally via ProgressData.
-    // Level 1 is always unlocked, so a fresh install with nothing saved
-    // defaults to 1.
-    private int unlockedLevel = 1;
-
-    // Highest level currently authored (Level_15.asset). Progression clamps here.
-    private const int MaxLevel = 15;
-
     public LevelData ActiveLevelData => activeLevelData;
 
     private void Start()
@@ -153,39 +142,19 @@ public class GameManager : MonoBehaviour
         Random.InitState(System.Environment.TickCount);
         WireEndScreenButtons();
         SetupPauseToggles();
-        LoadUnlockedLevel();
-        currentLevel = unlockedLevel;
+        currentLevel = LevelSelection.ConsumeOrContinue();
         LoadLevelData();
         SetupCamera();
         SpawnGrid();
     }
 
-    private void LoadUnlockedLevel()
-    {
-        unlockedLevel = ProgressData.GetUnlockedLevel();
-    }
-
-    private void SaveUnlockedLevelIfHigher(int newlyUnlockedLevel)
-    {
-        if (newlyUnlockedLevel <= unlockedLevel)
-        {
-            return;
-        }
-
-        unlockedLevel = newlyUnlockedLevel;
-        ProgressData.SetUnlockedLevelIfHigher(newlyUnlockedLevel);
-    }
-
     // Debug hook: right-click the GameManager component header in the
     // Inspector to run this, or call it directly from any script/test code.
-    // Production reset flow (MainMenu's New Game button) calls
-    // ProgressData.ResetProgress() directly instead, since MainMenu has no
-    // GameManager instance to call this through.
+    // Settings calls ProgressData.ResetProgress() directly.
     [ContextMenu("Reset Progress (Testing)")]
     public void ResetProgressForTesting()
     {
         ProgressData.ResetProgress();
-        unlockedLevel = 1;
         Debug.Log("GameManager: progress reset to level 1.");
     }
 
@@ -497,35 +466,9 @@ public class GameManager : MonoBehaviour
 
     private void LoadLevelData()
     {
-        activeLevelData = ResolveLevelData(currentLevel);
-        if (activeLevelData == null)
-        {
-            Debug.LogWarning("GameManager: no LevelData found for level " + currentLevel + ", falling back to a 4x4 grid.");
-            columns = 4;
-            rows = 4;
-            return;
-        }
-
+        activeLevelData = LevelCatalog.Instance.GetLevel(currentLevel);
         columns = activeLevelData.columns;
         rows = activeLevelData.rows;
-    }
-
-    private LevelData ResolveLevelData(int level)
-    {
-        if (levelDatabase == null)
-        {
-            return null;
-        }
-
-        foreach (LevelData data in levelDatabase)
-        {
-            if (data != null && data.levelNumber == level)
-            {
-                return data;
-            }
-        }
-
-        return null;
     }
 
     private void Update()
@@ -778,14 +721,14 @@ public class GameManager : MonoBehaviour
         roundEnded = true;
         timerRunning = false;
 
-        int nextUnlockable = Mathf.Min(currentLevel + 1, MaxLevel);
-        SaveUnlockedLevelIfHigher(nextUnlockable);
+        ProgressData.SetUnlockedLevelIfHigher(currentLevel + 1);
 
         float timeLimit = activeLevelData != null ? activeLevelData.timeLimitSeconds : 60f;
         float timeRatio = timeRemaining / timeLimit;
         float moveRatio = (float)pairCount / moveCount;
         lastStarsEarned = CalculateStarRating(timeRatio, moveRatio);
         ProgressData.SetBestStarsIfHigher(currentLevel, lastStarsEarned);
+        ProgressData.SetBestTimeIfFaster(currentLevel, timeLimit - timeRemaining);
 
         PlayLevelCompleteSound();
         ShowLevelComplete();
@@ -924,7 +867,7 @@ public class GameManager : MonoBehaviour
 
     public void OnContinueClicked()
     {
-        currentLevel = currentLevel < MaxLevel ? currentLevel + 1 : MaxLevel;
+        currentLevel = Mathf.Min(currentLevel + 1, ProgressData.GetUnlockedLevel());
         LoadLevelData();
         SpawnGrid();
     }

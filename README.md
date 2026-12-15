@@ -1,34 +1,49 @@
 # Tidal Rush
 
-A fast paced memory matching game where every level gives you less time than the last, until speed itself becomes the real puzzle.
+Tidal Rush is a portrait memory game for mobile. Find every pair before time runs out. The first ten levels give you progressively less time. The last five keep the timer at 15 seconds and add more cards and rotated symbols.
 
-## Status
+## Run in the Unity Editor
 
-- Core gameplay loop complete: card flip, match and mismatch resolution, countdown timer, win and fail states
-- 15 levels implemented
-- Local save of progress (PlayerPrefs)
-- Basic main menu in place, Play button loads into the game
-- Visual polish in progress: BRAND colors and typography applied, real nautical icons wired in, motion polish on flips and matches done, audio hooks exist in code but no sound files yet
+1. Install Git LFS. Use Unity Hub to install Unity **6000.5.9f1**. The project pins the Editor version in [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt).
+2. Run `git lfs install` before cloning the repository. If you already have a checkout, run `git lfs pull` from the repository root to fetch the tracked assets.
+3. In Unity Hub, add the folder containing `Assets`, `Packages` and `ProjectSettings`. Open it and let Unity finish importing assets and resolving packages.
+4. Keep the active build target on **Standalone** for development. iOS is the intended release platform. Selecting iOS without the support module can block Play Mode.
+5. Open [MainMenu.unity](Assets/Scenes/MainMenu.unity), set the Game view to **9:16** and enter Play Mode. Select **PLAY** on a fresh save or **CONTINUE** to load the highest unlocked level.
 
-## Tech Stack
+## How to play
 
-- Unity 6 LTS
-- Universal Render Pipeline, 2D Renderer
-- New Input System
-- C#
+Click or tap two cards. A pair must have the same symbol and orientation. Matches stay visible. A mismatch briefly locks input before the cards turn back over. The timer turns orange and pulses in the final five seconds.
 
-## Difficulty Progression
+Levels 1 through 10 use a 4 × 4 board. Level 11 introduces 180° rotations and level 13 adds 90° and 270° rotations. See the [level table](ProjectRequirementDocs/PRD.md#level-progression) for all 15 boards, timers and hint allowances.
 
-Levels 1 through 10 hold a fixed 4x4 grid and cut the time limit each level, from 60 seconds down to a hard floor of 15 seconds. That floor never goes lower: below it the game stops feeling like a memory challenge and turns into a pure reaction test.
+**Hints** reveal a pair for 1.5 seconds without adding a move. Each round starts with three hints on levels 1 to 3, two on levels 4 to 6, one on levels 7 to 9 and none from level 10 onward. **Pause** stops the countdown and blocks card selection.
 
-From level 11 onward, time stays fixed at 15 seconds and difficulty comes from two other levers instead: a bigger board (4x5 up through 6x7 by level 15, meaning more pairs to track) and, starting at level 13, icon rotation, where matching symbols can appear at different angles so pairs have to be told apart by orientation as well as shape.
+## Progress and saves
 
-See `ProjectRequirementDocs/PRD.md` for the full level by level table and design reasoning.
+- Winning awards one to three stars based on time remaining and move efficiency. Continue starts the next board. After level 15, Continue currently replays level 15.
+- When time runs out, choose Retry for a fresh layout or Back to Menu to leave the game.
+- [ProgressData](Assets/Scripts/ProgressData.cs) stores the highest unlocked level, best stars and fastest winning time per level in PlayerPrefs. Paused time is excluded. Move records are planned.
+- **Settings > Reset Progress** asks for confirmation before returning to level 1 and clearing stars and time records. Music and sound effect preferences are saved separately. Audio playback is still pending.
+
+## Planned progression
+
+The [planned level map](ProjectRequirementDocs/PRD.md#planned-navigation-and-acceptance-criteria) will show progress after wins and losses and allow replays of unlocked levels. The current build opens gameplay directly from the menu.
+
+## Project guide
+
+The game uses C#, URP 2D, the new Input System and TextMeshPro with Manrope SDF fonts. See the [package manifest](Packages/manifest.json) for dependencies.
+
+| Location | Contents |
+|---|---|
+| [Scenes](Assets/Scenes/) | MainMenu, MainGame and Settings |
+| [Scripts](Assets/Scripts/) | GameManager, card behavior, menu controllers and local preferences |
+| [Level assets](Assets/ScriptableObjects/) | One LevelData asset per level with its number, time limit, rows and columns |
+| [Prefabs](Assets/Prefabs/) | The shared card and UI buttons |
 
 ## Documentation
 
-Full project documentation lives in `ProjectRequirementDocs`:
-
-- `PRD.md`: product requirements, core loop, level progression table, and design notes
-- `BRAND.md`: visual identity, color palette, typography, iconography, motion, and writing style rules
-- `CLAUDE_CODE_BUILD_GUIDE.md`: the stage by stage guide used to build this project with Unity and Claude Code
+- [Backlog](ProjectRequirementDocs/BACKLOG.md) tracks implementation status, known issues and manual checks.
+- [Product requirements](ProjectRequirementDocs/PRD.md) explain game rules and design goals.
+- [Brand guide](ProjectRequirementDocs/BRAND.md) covers visuals, motion and UI copy.
+- [Screen references](ProjectRequirementDocs/Screenshots/) show the approved design direction.
+- [Build guide](ProjectRequirementDocs/CLAUDE_CODE_BUILD_GUIDE.md) records the original development workflow.
