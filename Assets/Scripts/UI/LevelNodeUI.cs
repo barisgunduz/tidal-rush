@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -52,6 +53,37 @@ public sealed class LevelNodeUI : MonoBehaviour, ICanvasRaycastFilter
             stars[i].color = unlocked ? unlockedRingColor : LockedColor;
             stars[i].sprite = unlocked && i < bestStars ? filledStar : emptyStar;
         }
+    }
+
+    public void RevealUnlock(Action lightPath)
+    {
+        StartCoroutine(AnimateUnlock(lightPath));
+    }
+
+    private IEnumerator AnimateUnlock(Action lightPath)
+    {
+        // Only the presentation changes. The new board is already playable.
+        Bind(LevelNumber, 0, LevelNumber - 1, false, onSelected);
+        GetComponent<Button>().interactable = true;
+        Vector3 lockScale = lockIcon.transform.localScale;
+        const float shrinkDuration = 0.18f;
+        for (float t = 0; t < shrinkDuration; t += Time.unscaledDeltaTime)
+        {
+            lockIcon.transform.localScale = lockScale * Mathf.SmoothStep(1f, 0f, t / shrinkDuration);
+            yield return null;
+        }
+
+        lockIcon.transform.localScale = lockScale;
+        Bind(LevelNumber, 0, LevelNumber, true, onSelected);
+        lightPath();
+        Vector3 scale = ring.transform.localScale;
+        const float pulseDuration = 0.2f;
+        for (float t = 0; t < pulseDuration; t += Time.unscaledDeltaTime)
+        {
+            ring.transform.localScale = scale * (1f + 0.09f * Mathf.Sin(Mathf.PI * t / pulseDuration));
+            yield return null;
+        }
+        ring.transform.localScale = scale;
     }
 
     private void SelectLevel()

@@ -60,11 +60,11 @@ Completion percentage is the number of completed levels divided by the catalog s
 
 ## Current navigation
 
-MainMenu shows PLAY at level 1 and CONTINUE after unlocking level 2. Both clear any pending level selection and open LevelMap. A win unlocks the next level up to level 15. The win panel shows the round result. CONTINUE and LEVEL MAP both return to the map with updated progress, including after the final win. A loss offers LEVEL MAP and BACK TO MENU. LEVEL MAP focuses the attempted level and offers RETRY for that board. Previous wins, stars and unlocks are preserved.
+MainMenu shows PLAY at level 1 and CONTINUE after unlocking level 2. Both clear any pending level selection and open LevelMap. A win unlocks the next level up to level 15. The win panel shows the round result. CONTINUE and LEVEL MAP return to the map. When a new level opens, its lock shrinks, the path lights up and the ring pulses once. The final win shows GAME COMPLETE, total stars and a choice of LEVEL MAP or MAIN MENU. A loss offers LEVEL MAP and BACK TO MENU. LEVEL MAP focuses the attempted level and offers RETRY for that board. Previous wins, stars and unlocks are preserved.
 
 LevelMap normally focuses the highest unlocked level within the scroll limits. A teal route connects unlocked levels. Gray segments lead to locked levels. Completed nodes show a check and their best stars. A white ring and a teal CURRENT marker identify the selected level, including a previously completed level selected for retry. After the final win the map focuses the last node, shows its check and hides the marker. Tapping an unlocked node starts that board without changing the highest unlocked level. PLAY starts the highest unlocked board.
 
-## Planned navigation and acceptance criteria
+## Navigation acceptance criteria
 
 The [level map](Screenshots/SS7%20-%20Level%20Map.png) is available from both result panels. Keep the result panels for the round summary. Show the player's position on the map before starting another board.
 
@@ -76,7 +76,7 @@ The [level map](Screenshots/SS7%20-%20Level%20Map.png) is available from both re
 | Timeout | Return to the attempted level and offer RETRY. Preserve all previous stars and unlocks. |
 | Replay | Keep the selection separate from the highest unlocked level. Update only improved records. Do not repeat an unlock animation for an already open level. |
 | Final win | Show completion and total stars out of 45. Return to the completed map with replay and menu access. Never unlock level 16 or automatically restart level 15. |
-| Return from Settings | Restore the map selection unless progress was reset. After reset, focus level 1 and clear previous results. |
+| Return from Settings | The back arrow restores the source screen, including map scroll position and retry selection. BACK TO MENU always opens MainMenu. After reset, focus level 1 and clear previous results. |
 
 Opening level 15 and completing it are separate milestones. A saved win on level 15 establishes completion. For example, with level 10 unlocked, replaying level 3 must leave levels 1 through 10 available even after a restart.
 

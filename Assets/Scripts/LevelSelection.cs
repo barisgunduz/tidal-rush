@@ -5,6 +5,28 @@ public static class LevelSelection
 {
     private static int? pendingLevel;
     private static int? pendingRetry;
+    private static int? pendingUnlock;
+    public static float? MapScrollPosition { get; private set; }
+
+    public static void RememberMap(float position, int? retry)
+    {
+        Clear();
+        MapScrollPosition = Mathf.Clamp01(position);
+        pendingRetry = retry;
+    }
+
+    public static void ReturnAfterUnlock(int level)
+    {
+        Clear();
+        pendingUnlock = level;
+    }
+
+    public static bool ConsumeUnlock(int unlockedLevel)
+    {
+        bool reveal = pendingUnlock == unlockedLevel;
+        pendingUnlock = null;
+        return reveal;
+    }
 
     public static void ReturnAfterLoss(int level)
     {
@@ -45,5 +67,7 @@ public static class LevelSelection
     {
         pendingLevel = null;
         pendingRetry = null;
+        pendingUnlock = null;
+        MapScrollPosition = null;
     }
 }

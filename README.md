@@ -20,14 +20,14 @@ Levels 1 through 10 use a 4 × 4 board. Level 11 introduces 180° rotations and 
 
 ## Progress and saves
 
-- Winning awards one to three stars based on time remaining and move efficiency. On the win panel, **CONTINUE** and **LEVEL MAP** return to the map, including after level 15.
+- Winning awards one to three stars based on time remaining and move efficiency. A newly unlocked level animates once on return to the map. Winning level 15 shows **GAME COMPLETE**, total stars out of 45 and a choice of **LEVEL MAP** or **MAIN MENU**.
 - When time runs out, choose **LEVEL MAP** to return to the attempted level, then **RETRY** to start a fresh board. **BACK TO MENU** exits directly to the main menu.
 - [ProgressData](Assets/Scripts/ProgressData.cs) stores the highest unlocked level in PlayerPrefs. Each level tracks best stars, fastest winning time and fewest moves in a win independently. Paused time is excluded.
 - **Settings > Reset Progress** asks for confirmation before returning to level 1 and clearing stars, times and move records. Music and sound effect preferences are saved separately. Audio playback is still pending.
 
-## Planned progression
+## Level map
 
-[LevelMap](Assets/Scenes/LevelMap.unity) normally focuses the highest unlocked level. Drag the route to see completed levels, best stars and locks. Tap any unlocked node to start that board. **PLAY** starts the highest unlocked level. After a loss, **RETRY** targets the attempted level even during a replay.
+[LevelMap](Assets/Scenes/LevelMap.unity) normally focuses the highest unlocked level. Drag the route to see completed levels, best stars and locks. Tap any unlocked node to start that board. **PLAY** starts the highest unlocked level. After a loss, **RETRY** targets the attempted level even during a replay. The Settings back arrow restores the previous screen, including map position and retry selection. Reset clears that selection.
 
 ## Project guide
 

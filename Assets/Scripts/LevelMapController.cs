@@ -32,6 +32,9 @@ public sealed class LevelMapController : MonoBehaviour
         mapScroll = mapContent.GetComponentInParent<ScrollRect>();
         int unlockedLevel = ProgressData.GetUnlockedLevel();
         int? retry = LevelSelection.ConsumeRetry();
+        bool reveal = LevelSelection.ConsumeUnlock(unlockedLevel);
+        float? scrollPosition = LevelSelection.MapScrollPosition;
+        LevelSelection.Clear();
         selectedLevel = retry ?? unlockedLevel;
         if (retry.HasValue)
         {
@@ -39,15 +42,28 @@ public sealed class LevelMapController : MonoBehaviour
         }
 
         bool showMarker = retry.HasValue || ProgressData.GetBestStars(unlockedLevel) == 0;
-        CreateLevelNodes(progress.LevelCount, unlockedLevel, showMarker);
+        LevelRouteGraphic route = CreateLevelNodes(progress.LevelCount, unlockedLevel, showMarker);
         FocusLevel(selectedLevel);
+        if (scrollPosition.HasValue)
+            mapScroll.verticalNormalizedPosition = scrollPosition.Value;
+
+        if (reveal)
+        {
+            route.Bind(nodes, unlockedLevel - 1);
+            var node = nodes[unlockedLevel - 1].GetComponent<LevelNodeUI>();
+            node.RevealUnlock(() => route.Bind(nodes, unlockedLevel));
+        }
 
         backButton.onClick.AddListener(() => SceneManager.LoadScene("MainMenu"));
-        settingsButton.onClick.AddListener(() => SceneManager.LoadScene("Settings"));
+        settingsButton.onClick.AddListener(() =>
+        {
+            LevelSelection.RememberMap(mapScroll.verticalNormalizedPosition, retry);
+            SceneManager.LoadScene("Settings");
+        });
         playButton.onClick.AddListener(() => PlayLevel(selectedLevel));
     }
 
-    private void CreateLevelNodes(int levelCount, int unlockedLevel, bool showMarker)
+    private LevelRouteGraphic CreateLevelNodes(int levelCount, int unlockedLevel, bool showMarker)
     {
         const float bottomPadding = 48f;
         const float topPadding = 64f;
@@ -90,6 +106,7 @@ public sealed class LevelMapController : MonoBehaviour
         path.sizeDelta = Vector2.zero;
         path.anchoredPosition = Vector2.zero;
         route.Bind(nodes, unlockedLevel);
+        return route;
     }
 
     private void FocusLevel(int level)

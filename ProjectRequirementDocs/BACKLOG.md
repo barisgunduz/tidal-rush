@@ -26,21 +26,17 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 | Difficulty | The [level table](PRD.md#level-progression) lists all 15 boards. The timer reaches 15 seconds on level 10. Larger boards and rotations begin on level 11. |
 | HUD | The HUD shows level, time, moves and matches. The countdown turns orange and pulses in the last five seconds. |
 | Local saves | ProgressData stores the highest unlocked level and each level's best stars, fastest win and fewest moves in PlayerPrefs. Reset clears all three records and restores level 1. Sound preferences are separate. |
-| Navigation | Main menu PLAY or CONTINUE opens LevelMap. Tap an unlocked node to start its board or use PLAY for the highest unlocked level. A win unlocks the next level up to 15. Continue and Level Map return to the map after a win. After a loss, Level Map selects the attempted level for Retry. Back to Menu exits directly. |
+| Navigation | Main menu PLAY or CONTINUE opens LevelMap. Tap an unlocked node to start its board or use PLAY for the highest unlocked level. A win unlocks the next level up to 15. Regular wins lead to the map. The final win offers the map or main menu. After a loss, Level Map selects the attempted level for Retry. Back to Menu exits directly. |
 
 ## Session checkpoint
 
-Roadmap 4.1 through 4.4 are complete. Resume with **4.5, new level unlock animation**, in the [stage 4 checklist](codex-analysis.md#aşama-4-oyun-akışı). Continue one item at a time.
+Stage 4 is complete. Resume at [5.1, pause and coroutine behavior](codex-analysis.md#aşama-5-teknik-düzeltmeler).
 
-GameManager.OnAllPairsMatched saves progress before the win panel opens. Compare the highest unlocked level before and after SetUnlockedLevelIfHigher. If it increased, pass that level to LevelMapController for a single reveal on return. Keep this separate from LevelSelection.ConsumeRetry(). Replays, losses, ordinary map visits and the final win must not trigger an unlock.
-
-Play Mode checks covered menu navigation, selecting levels 1 and 2, both win buttons, and retry after timeouts on both levels. The fresh-install label was simulated. Final-level and device checks remain open. Use isolated test progress for unlock tests.
+Play Mode checks covered the level 2 to 3 unlock, replaying level 1, a level 12 timeout and retry, both final win destinations, Settings from both screens and a confirmed reset. The test used a saved progress snapshot and checked all 46 fields after restoration.
 
 ## Next work
 
-1. Animate the first unlock of a new level on the map.
-2. Verify replay progress, add the final completion screen and restore the correct screen after Settings.
-3. Address timing, input and screen layout risks. Then review visuals, audio, balance and release readiness.
+Review pause behavior during pending animations and waits. Device and cold restart checks remain open.
 
 ## Issue register
 
@@ -49,7 +45,7 @@ Play Mode checks covered menu navigation, selecting levels 1 and 2, both win but
 | ID | Status | Scope |
 |---|---|---|
 | 1 | Implemented | Current level indicator on the HUD. |
-| 2 | Implemented | Both result panels lead to the map. Wins refresh saved stars and unlocks. Losses keep the attempted level selected for retry. Unlock animation is tracked in 4.5. |
+| 2 | Implemented | Both result panels lead to the map. Wins refresh saved stars and unlocks. Losses keep the attempted level selected for retry. Only a newly opened level triggers the unlock animation. |
 | 3 | Merged into 28 | Track the path and level selection together. |
 | 4 | Implemented | A single button reads PLAY on level 1 and CONTINUE after level 1. Settings contains the progress reset action. |
 | 5 | Implemented | Settings includes separate audio preferences, menu navigation and reset confirmation. |
@@ -103,7 +99,7 @@ Play Mode checks covered menu navigation, selecting levels 1 and 2, both win but
 - [ ] Verify save persistence, best-star retention, progress reset and separate audio preferences.
 - [ ] Check the 15-second limit on levels 11 through 15, especially the 21-pair final board. Review rotated compass readability, star thresholds and hint allowances.
 - [ ] Check safe areas, board edges and touch targets on tall phones and tablets. Compare screen captures with the approved mockups.
-- [ ] When the map ships, verify both result paths, replay without progress loss, final completion and returning from Settings.
+- [x] Verify both result paths, replay, final completion and Settings navigation in Play Mode.
 
 Roadmap 2.1 is implemented. GameManager and ProgressData use LevelCatalog.Instance.Count. To add a level, create its LevelData asset and append it to the catalog in the Inspector. Keep level numbers consecutive starting at 1 so existing progress keys retain their meaning.
 
@@ -117,7 +113,7 @@ Roadmap 2.5 is implemented. ProgressData.GetSummary() calculates total stars, ma
 
 Roadmap 2.6 passed 12 isolated compatibility checks using in-memory records. An upgrade on a real device remains untested.
 
-Roadmap 3.1 is implemented. LevelMap uses a full-screen lighthouse with controls inside the safe area. Back opens MainMenu, Play starts the highest unlocked level and Settings opens the existing settings scene. Settings still returns to MainMenu until roadmap 4.8.
+Roadmap 3.1 is implemented. LevelMap uses a full-screen lighthouse with controls inside the safe area. Back opens MainMenu, Play starts the highest unlocked level and Settings opens the existing settings scene. The Settings back arrow restores the source screen.
 
 Roadmap 3.2 through 3.6 is implemented. The map creates a [LevelNode](../Assets/Prefabs/UI/LevelNode.prefab) for each catalog entry inside a vertically clamped ScrollRect. Each node has one circular 136 px touch target. LevelNodeUI.Bind(levelNumber, bestStars, unlockedLevel, current, selectLevel) takes the highest unlocked level number. Earlier wins show checks even if an old save has no stars. The selection callback passes the tapped level number to LevelMapController.
 

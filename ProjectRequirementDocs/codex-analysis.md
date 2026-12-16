@@ -623,10 +623,10 @@ Bu aşamada yalnızca proje dokümanlarını güncelleyeceğiz. Mevcut kod, sahn
 - [x] 4.2 Haritadan seçilen bölümü başlatma
 - [x] 4.3 Kazanma sonrasında haritaya dönüş
 - [x] 4.4 Kaybetme sonrasında haritaya dönüş
-- [ ] 4.5 Yeni bölüm kilidi açılma animasyonu
-- [ ] 4.6 Önceki bölümleri yeniden oynama
-- [ ] 4.7 Son bölüm tamamlanma ekranı
-- [ ] 4.8 Ayarlardan doğru ekrana geri dönüş
+- [x] 4.5 Yeni bölüm kilidi açılma animasyonu
+- [x] 4.6 Önceki bölümleri yeniden oynama
+- [x] 4.7 Son bölüm tamamlanma ekranı
+- [x] 4.8 Ayarlardan doğru ekrana geri dönüş
 
 ## Aşama 5. Teknik düzeltmeler
 

@@ -33,6 +33,8 @@ public class GameManager : MonoBehaviour
 
     [Header("Win/Fail UI")]
     [SerializeField] private GameObject levelCompletePanel;
+    [SerializeField] private TextMeshProUGUI winHeading;
+    [SerializeField] private TextMeshProUGUI winSubtitle;
     [SerializeField] private TextMeshProUGUI levelCompleteTimeText;
     [SerializeField] private TextMeshProUGUI levelCompleteLevelText;
     [SerializeField] private TextMeshProUGUI levelCompleteMatchesText;
@@ -169,7 +171,7 @@ public class GameManager : MonoBehaviour
 
         if (levelMapLink != null)
         {
-            levelMapLink.onClick.AddListener(OnContinueClicked);
+            levelMapLink.onClick.AddListener(OnWinLinkClicked);
         }
 
         if (failedMapButton != null)
@@ -728,7 +730,11 @@ public class GameManager : MonoBehaviour
         roundEnded = true;
         timerRunning = false;
 
+        int previous = ProgressData.GetUnlockedLevel();
         ProgressData.SetUnlockedLevelIfHigher(currentLevel + 1);
+        int unlocked = ProgressData.GetUnlockedLevel();
+        if (unlocked > previous)
+            LevelSelection.ReturnAfterUnlock(unlocked);
 
         float timeLimit = activeLevelData != null ? activeLevelData.timeLimitSeconds : 60f;
         float timeRatio = timeRemaining / timeLimit;
@@ -776,6 +782,15 @@ public class GameManager : MonoBehaviour
         }
 
         UpdateLevelCompleteStars();
+
+        if (currentLevel == LevelCatalog.Instance.Count)
+        {
+            ProgressSummary summary = ProgressData.GetSummary();
+            winHeading.text = "GAME";
+            winSubtitle.text = $"Total stars: {summary.TotalStars} / {summary.MaxStars}";
+            continueButton.GetComponent<ButtonContent>().Label.text = "LEVEL MAP";
+            levelMapLink.GetComponentInChildren<TextMeshProUGUI>().text = "MAIN MENU";
+        }
 
         if (endScreenBackground != null)
         {
@@ -876,6 +891,14 @@ public class GameManager : MonoBehaviour
     public void OnContinueClicked()
     {
         SceneManager.LoadScene("LevelMap");
+    }
+
+    private void OnWinLinkClicked()
+    {
+        if (currentLevel == LevelCatalog.Instance.Count)
+            OnBackToMenuClicked();
+        else
+            OnContinueClicked();
     }
 
     private void OnFailedMapClicked()

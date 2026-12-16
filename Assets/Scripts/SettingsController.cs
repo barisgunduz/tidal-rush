@@ -5,6 +5,8 @@ using TMPro;
 
 public class SettingsController : MonoBehaviour
 {
+    private bool openedFromMap;
+
     [Header("Back")]
     [SerializeField] private Button backButton;
     [SerializeField] private Button backToMenuButton;
@@ -42,6 +44,8 @@ public class SettingsController : MonoBehaviour
 
     private void Start()
     {
+        // Reset clears the selection but must preserve the destination of Back.
+        openedFromMap = LevelSelection.MapScrollPosition.HasValue;
         if (backButton != null)
         {
             backButton.onClick.AddListener(OnBackClicked);
@@ -49,7 +53,7 @@ public class SettingsController : MonoBehaviour
 
         if (backToMenuButton != null)
         {
-            backToMenuButton.onClick.AddListener(OnBackClicked);
+            backToMenuButton.onClick.AddListener(BackToMenu);
         }
 
         SetupToggle(sfxToggle, sfxToggleTrack, sfxToggleHandle, sfxOnOffText,
@@ -94,6 +98,15 @@ public class SettingsController : MonoBehaviour
 
     public void OnBackClicked()
     {
+        if (openedFromMap)
+            SceneManager.LoadScene("LevelMap");
+        else
+            BackToMenu();
+    }
+
+    private static void BackToMenu()
+    {
+        LevelSelection.Clear();
         SceneManager.LoadScene("MainMenu");
     }
 

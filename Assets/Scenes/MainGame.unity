@@ -5081,6 +5081,8 @@ MonoBehaviour:
   timerText: {fileID: 60518390}
   levelText: {fileID: 1471992747}
   levelCompletePanel: {fileID: 1986921502}
+  winHeading: {fileID: 183668342}
+  winSubtitle: {fileID: 1715377518}
   levelCompleteTimeText: {fileID: 581530346}
   levelCompleteLevelText: {fileID: 262910485}
   levelCompleteMatchesText: {fileID: 607036600}
