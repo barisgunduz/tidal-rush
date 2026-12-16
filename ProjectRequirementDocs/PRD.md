@@ -6,15 +6,17 @@ The project aims to deliver a polished iOS game and document a repeatable Unity 
 
 ## Current round rules
 
+Cards scale as one grid inside the camera viewport and device safe area. Resizing preserves the current deal. Menu controls, gameplay controls and result panels stay inside the safe area. Backgrounds cover the full screen.
+
 1. Start a round with shuffled, face-down cards and a running countdown. Tap or click two cards to make one move.
 2. A pair must share both symbol and orientation. Matches remain visible. A mismatch locks input for 0.7 seconds before the cards turn back over.
 3. A hint reveals a random face-down pair for 1.5 seconds without adding a move. The timer keeps running. Retry restores the level's full hint allowance.
-4. Pause stops the countdown and blocks card selection. The countdown turns orange and pulses during the final five seconds.
+4. Pause freezes the countdown, card animations, hint duration and mismatch delay. It blocks card selection. Resume continues from the same point. The countdown turns orange and pulses during the final five seconds.
 5. Match all pairs before time runs out to win. A timeout ends the round without unlocking another level.
 
 ## Level progression
 
-[Level assets](../Assets/ScriptableObjects/) define the level number, time limit and dimensions. [GameManager](../Assets/Scripts/GameManager.cs) supplies hint allowances and allowed rotations. Board dimensions below are columns × rows. The time limit must never fall below 15 seconds.
+[Level assets](../Assets/ScriptableObjects/) define the level number, time limit and dimensions. [RoundRules](../Assets/Scripts/RoundRules.cs) supplies hint allowances. [CardDeck](../Assets/Scripts/CardDeck.cs) applies the rotations below to directional icons. The compass, shell and treasure map always stay upright. Board dimensions below are columns × rows. The time limit must never fall below 15 seconds.
 
 | Level | Seconds | Board | Pairs | Hints | Allowed rotations |
 |---:|---:|---|---:|---:|---|
@@ -46,7 +48,7 @@ A win earns one to three stars. The score combines the fraction of time left wit
 | At least 0.45 and below 0.75 | 2 |
 | Below 0.45 | 1 |
 
-The result panel shows the current run's stars and remaining time. [ProgressData](../Assets/Scripts/ProgressData.cs) saves the highest unlocked level and three independent records per level in PlayerPrefs. Reset Progress returns the player to level 1 and clears stars, times and move records while preserving audio preferences.
+The result panel shows the current run's stars and remaining time. [ProgressData](../Assets/Scripts/ProgressData.cs) saves the highest unlocked level and three independent records per level in PlayerPrefs. An unfinished level stores its highest match count on timeout. A previous win implies the full pair count, including on older saves. Reset Progress returns the player to level 1 and clears stars, times, move and match records while preserving audio preferences.
 
 Each win can improve the star rating, completion time or move count independently. Each two-card attempt counts as one move, including mismatches and the final match. Hints add no moves. The first win on a level with no move record sets the baseline. Only a win with fewer moves replaces it.
 
@@ -60,7 +62,7 @@ Completion percentage is the number of completed levels divided by the catalog s
 
 ## Current navigation
 
-MainMenu shows PLAY at level 1 and CONTINUE after unlocking level 2. Both clear any pending level selection and open LevelMap. A win unlocks the next level up to level 15. The win panel shows the round result. CONTINUE and LEVEL MAP return to the map. When a new level opens, its lock shrinks, the path lights up and the ring pulses once. The final win shows GAME COMPLETE, total stars and a choice of LEVEL MAP or MAIN MENU. A loss offers LEVEL MAP and BACK TO MENU. LEVEL MAP focuses the attempted level and offers RETRY for that board. Previous wins, stars and unlocks are preserved.
+MainMenu shows PLAY at level 1 and CONTINUE after unlocking level 2. Both clear any pending level selection and open LevelMap. A win unlocks the next level up to level 15. The win panel shows the round result. CONTINUE and LEVEL MAP return to the map. When a new level opens, its lock shrinks, the path lights up and the ring pulses once. The final win shows GAME COMPLETE, total stars and a choice of LEVEL MAP or MAIN MENU. A loss shows the level, pairs left, matches found, best matches and moves. It offers LEVEL MAP and BACK TO MENU. LEVEL MAP focuses the attempted level and offers RETRY for that board. Previous wins, stars and unlocks are preserved.
 
 LevelMap normally focuses the highest unlocked level within the scroll limits. A teal route connects unlocked levels. Gray segments lead to locked levels. Completed nodes show a check and their best stars. A white ring and a teal CURRENT marker identify the selected level, including a previously completed level selected for retry. After the final win the map focuses the last node, shows its check and hides the marker. Tapping an unlocked node starts that board without changing the highest unlocked level. PLAY starts the highest unlocked board.
 
@@ -87,7 +89,7 @@ The map will show personal best times, move counts and the progress totals above
 The first release focuses on one sequential mode, local progress, level selection and replay. Multiplayer, leaderboards, purchases, ads, daily events and unlockable themes remain outside the initial scope. Audio preferences and event hooks exist. Effects and music playback are planned separately.
 
 - Verify all 15 boards on a real iOS device, including touch targets, safe areas and the final 21-pair board. A Mac or cloud build service is needed for the iOS build.
-- Playtest the 15-second boards, the star thresholds and hint allowances. Check that players can distinguish rotated versions of nearly symmetric icons such as the compass.
+- Playtest the 15-second boards, the star thresholds and hint allowances. Verify that players can distinguish the rotated directional symbols on small screens.
 - Verify save retention across restarts, losses, replays and the final win. Confirm that an intentional reset clears progress.
 - Keep level authoring repeatable. The shared [level catalog](../Assets/Resources/LevelCatalog.asset) defines the order and upper limit for gameplay and progress.
 - Follow the [brand guide](BRAND.md) for typography, color, motion and audio direction.

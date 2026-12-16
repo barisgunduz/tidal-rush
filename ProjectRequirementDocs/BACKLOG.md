@@ -25,18 +25,24 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 | Matching | Mouse and touch input reveal cards. A match requires the same icon and rotation. A flip takes 0.30 seconds and a match pulse takes 0.18 seconds. A mismatch waits 0.7 seconds before flipping back. |
 | Difficulty | The [level table](PRD.md#level-progression) lists all 15 boards. The timer reaches 15 seconds on level 10. Larger boards and rotations begin on level 11. |
 | HUD | The HUD shows level, time, moves and matches. The countdown turns orange and pulses in the last five seconds. |
-| Local saves | ProgressData stores the highest unlocked level and each level's best stars, fastest win and fewest moves in PlayerPrefs. Reset clears all three records and restores level 1. Sound preferences are separate. |
+| Local saves | ProgressData stores the highest unlocked level and each level's best stars, fastest win, fewest moves and best partial match count in PlayerPrefs. Reset clears all records and restores level 1. Sound preferences are separate. |
 | Navigation | Main menu PLAY or CONTINUE opens LevelMap. Tap an unlocked node to start its board or use PLAY for the highest unlocked level. A win unlocks the next level up to 15. Regular wins lead to the map. The final win offers the map or main menu. After a loss, Level Map selects the attempted level for Retry. Back to Menu exits directly. |
 
 ## Session checkpoint
 
-Stage 4 is complete. Resume at [5.1, pause and coroutine behavior](codex-analysis.md#aşama-5-teknik-düzeltmeler).
+Stage 5 is complete. Resume at [6.1, gameplay design review](codex-analysis.md#aşama-6-görsel-iyileştirme).
+
+CardBoard fits the camera and safe area without restarting the deal. SafeAreaLayout keeps controls inside the visible frame while backgrounds fill the screen. CardDeck keeps the compass, shell and treasure map upright. RoundRules owns star thresholds and hint allowances.
+
+Play Mode checks covered 1,500 deals and 75 simulated board layouts across all 15 levels, including 9:16, 9:19.5, 9:20, 3:4 and asymmetric insets. All 42 final board colliders responded at their centers. Loss, retry, reset, menu navigation, pause and wins were checked separately. All 61 saved progress fields matched the pre-test snapshot after restoration.
+
+Timeout cancels pending hint and mismatch waits. MainGame and LevelMap each accept only the first navigation request. Play Mode tests sent four clicks per button on consecutive frames after both kinds of timeout. Each scene loaded once and the original level accepted input with 16 face-down cards and zero moves.
 
 Play Mode checks covered the level 2 to 3 unlock, replaying level 1, a level 12 timeout and retry, both final win destinations, Settings from both screens and a confirmed reset. The test used a saved progress snapshot and checked all 46 fields after restoration.
 
 ## Next work
 
-Review pause behavior during pending animations and waits. Device and cold restart checks remain open.
+Compare the gameplay visuals against SS2 and SS3. Device and cold restart checks remain open.
 
 ## Issue register
 
@@ -51,8 +57,8 @@ Review pause behavior during pending animations and waits. Device and cold resta
 | 5 | Implemented | Settings includes separate audio preferences, menu navigation and reset confirmation. |
 | 6 | Implemented | Quit confirmation is available from MainMenu and Settings. |
 | 7 | Review on device | Check icon readability on the largest boards. |
-| 25 | Implemented, test pending | Pause blocks the timer and card selection. Resume, Back to Menu and both audio toggles are wired. Check pending animations and waits during pause. |
-| 26 | Implemented, test pending | Levels 1 to 3 grant 3 hints, 4 to 6 grant 2, 7 to 9 grant 1 and 10 onward grant 0. A hint reveals a random face-down pair for 1.5 seconds without adding a move. At zero the button dims and disables. Check pause and timeout during a hint. |
+| 25 | Verified in Play Mode | Pause freezes scaled time for flips, match pulses, hints and mismatches. Resume and leaving the paused scene restore the previous time scale. The timer advanced normally in a new round after returning through MainMenu. |
+| 26 | Verified in Play Mode | Levels 1 to 3 grant 3 hints, 4 to 6 grant 2, 7 to 9 grant 1 and 10 onward grant 0. A hint reveals a random face-down pair for 1.5 seconds without adding a move. At zero the button dims and disables. Pause preserves the reveal. Timeout cancels it. |
 | 27 | Implemented, balance pending | [Star scoring](PRD.md#stars-and-local-progress) uses time and move efficiency. The result shows this run's rating. ProgressData keeps the highest rating. |
 | 28 | Map implemented | [LevelMap](../Assets/Scenes/LevelMap.unity) follows [SS7](Screenshots/SS7%20-%20Level%20Map.png) with a live star total, scrollable route, node states and automatic focus. The main menu opens the map. Unlocked nodes start their boards. Both result panels offer a return to the map. |
 | 29 | Implemented | Settings and Pause share persistent SFX and music preferences. Audio playback is tracked under 8 and 16. |
@@ -66,7 +72,7 @@ Review pause behavior during pending animations and waits. Device and cold resta
 | 19 | Implemented | The lighthouse background and wave logo are available under Assets/Art. |
 | 20 | Review later | MainMenu uses the two-tone title, anchor divider and three buttons. Revisit the visual balance after the map and gameplay review. |
 | 21 | Partially implemented | Card.prefab already has the compass pattern. GameplayHUD includes the stat captions, frames, dividers, pause and hint controls. Compare Play Mode captures against SS2 and SS3 before changing layout or art. |
-| 22 | Implemented, follow-up needed | Win and fail panels are styled. Continue, Level Map and Back to Menu are wired in GameManager and assigned in MainGame. BEST THIS LEVEL shows this run's matches. TIME REACHED shows zero on timeout. Revise those statistics. |
+| 22 | Implemented | The loss panel shows the level, pairs left, matches found, best matches and moves. Winning the final board shows the total star count and map and menu actions. |
 | 23 | Implemented | Settings uses the lighthouse background, audio panel and shared buttons. |
 | 24 | Decision pending | The countdown currently uses TextMeshPro with Manrope. Review digit stability and the digital numeral treatment in the mockups. |
 
@@ -93,11 +99,11 @@ Review pause behavior during pending animations and waits. Device and cold resta
 
 ## Verification queue
 
-- [ ] Exercise flip, match, mismatch, timer expiry, win, fail, retry, pause, hints and continue in Play Mode.
-- [ ] Pause during a hint or mismatch. Check whether the wait finishes while the timer is frozen.
-- [ ] Retry immediately after a timeout during a pending reveal. Check for stale card references and input locks.
+- [x] Exercise flip, match, mismatch, timer expiry, win, fail, retry, pause, hints and continue in Play Mode.
+- [x] Pause during a hint or mismatch. Verify the wait resumes with the timer.
+- [x] Retry immediately after a timeout during a pending reveal. Check for stale card references and input locks.
 - [ ] Verify save persistence, best-star retention, progress reset and separate audio preferences.
-- [ ] Check the 15-second limit on levels 11 through 15, especially the 21-pair final board. Review rotated compass readability, star thresholds and hint allowances.
+- [ ] Check the 15-second limit on levels 11 through 15, especially the 21-pair final board. Review rotated symbol readability, star thresholds and hint allowances.
 - [ ] Check safe areas, board edges and touch targets on tall phones and tablets. Compare screen captures with the approved mockups.
 - [x] Verify both result paths, replay, final completion and Settings navigation in Play Mode.
 

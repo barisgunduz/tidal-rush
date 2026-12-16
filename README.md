@@ -14,16 +14,16 @@ Tidal Rush is a portrait memory game for mobile. Find every pair before time run
 
 Click or tap two cards. A pair must have the same symbol and orientation. Matches stay visible. A mismatch briefly locks input before the cards turn back over. The timer turns orange and pulses in the final five seconds.
 
-Levels 1 through 10 use a 4 × 4 board. Level 11 introduces 180° rotations and level 13 adds 90° and 270° rotations. See the [level table](ProjectRequirementDocs/PRD.md#level-progression) for all 15 boards, timers and hint allowances.
+Levels 1 through 10 use a 4 × 4 board. Level 11 introduces 180° rotations and level 13 adds 90° and 270° rotations. The compass, shell and treasure map stay upright. See the [level table](ProjectRequirementDocs/PRD.md#level-progression) for all 15 boards, timers and hint allowances.
 
-**Hints** reveal a pair for 1.5 seconds without adding a move. Each round starts with three hints on levels 1 to 3, two on levels 4 to 6, one on levels 7 to 9 and none from level 10 onward. **Pause** stops the countdown and blocks card selection.
+**Hints** reveal a pair for 1.5 seconds without adding a move. Each round starts with three hints on levels 1 to 3, two on levels 4 to 6, one on levels 7 to 9 and none from level 10 onward. **Pause** freezes the timer, animations and pending reveals and blocks card selection.
 
 ## Progress and saves
 
 - Winning awards one to three stars based on time remaining and move efficiency. A newly unlocked level animates once on return to the map. Winning level 15 shows **GAME COMPLETE**, total stars out of 45 and a choice of **LEVEL MAP** or **MAIN MENU**.
-- When time runs out, choose **LEVEL MAP** to return to the attempted level, then **RETRY** to start a fresh board. **BACK TO MENU** exits directly to the main menu.
+- When time runs out, review matches found, pairs left, best matches and moves. Choose **LEVEL MAP** to return to the attempted level, then **RETRY** to start a fresh board. **BACK TO MENU** exits directly to the main menu.
 - [ProgressData](Assets/Scripts/ProgressData.cs) stores the highest unlocked level in PlayerPrefs. Each level tracks best stars, fastest winning time and fewest moves in a win independently. Paused time is excluded.
-- **Settings > Reset Progress** asks for confirmation before returning to level 1 and clearing stars, times and move records. Music and sound effect preferences are saved separately. Audio playback is still pending.
+- **Settings > Reset Progress** asks for confirmation before returning to level 1 and clearing stars, times, move and match records. Music and sound effect preferences are saved separately. Audio playback is still pending.
 
 ## Level map
 

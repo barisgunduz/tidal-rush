@@ -21,7 +21,7 @@ public sealed class LevelMapController : MonoBehaviour
     private Vector2Int lastScreenSize;
     private RectTransform[] nodes;
     private ScrollRect mapScroll;
-    private bool startingLevel;
+    private bool leavingMap;
     private int selectedLevel;
 
     private void Start()
@@ -54,9 +54,16 @@ public sealed class LevelMapController : MonoBehaviour
             node.RevealUnlock(() => route.Bind(nodes, unlockedLevel));
         }
 
-        backButton.onClick.AddListener(() => SceneManager.LoadScene("MainMenu"));
+        backButton.onClick.AddListener(() =>
+        {
+            if (leavingMap) return;
+            leavingMap = true;
+            SceneManager.LoadScene("MainMenu");
+        });
         settingsButton.onClick.AddListener(() =>
         {
+            if (leavingMap) return;
+            leavingMap = true;
             LevelSelection.RememberMap(mapScroll.verticalNormalizedPosition, retry);
             SceneManager.LoadScene("Settings");
         });
@@ -121,9 +128,9 @@ public sealed class LevelMapController : MonoBehaviour
 
     private void PlayLevel(int level)
     {
-        if (startingLevel || !LevelSelection.TrySelect(level)) return;
+        if (leavingMap || !LevelSelection.TrySelect(level)) return;
 
-        startingLevel = true;
+        leavingMap = true;
         SceneManager.LoadScene("MainGame");
     }
 

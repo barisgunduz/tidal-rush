@@ -39,6 +39,7 @@ public static class ProgressData
     private const string BestStarsKeyPrefix = "TidalRush.BestStars.";
     private const string BestTimeSecondsKeyPrefix = "TidalRush.BestTimeSeconds.";
     private const string BestMovesKeyPrefix = "TidalRush.BestMoves.";
+    private const string BestMatchesKeyPrefix = "TidalRush.BestMatches.";
 
     public static ProgressSummary GetSummary()
     {
@@ -125,6 +126,23 @@ public static class ProgressData
         PlayerPrefs.Save();
     }
 
+    public static int RecordMatches(int level, int matches)
+    {
+        LevelData data = LevelCatalog.Instance.GetLevel(level);
+        int pairs = data.columns * data.rows / 2;
+        // Older saves already prove a full match count for every completed level.
+        if (level < GetUnlockedLevel() || GetBestStars(level) > 0) return pairs;
+
+        string key = BestMatchesKeyPrefix + level;
+        int best = Mathf.Clamp(PlayerPrefs.GetInt(key, 0), 0, pairs);
+        matches = Mathf.Clamp(matches, 0, pairs);
+        if (matches <= best) return best;
+
+        PlayerPrefs.SetInt(key, matches);
+        PlayerPrefs.Save();
+        return matches;
+    }
+
     public static void ResetProgress()
     {
         LevelSelection.Clear();
@@ -136,6 +154,7 @@ public static class ProgressData
             PlayerPrefs.DeleteKey(BestStarsKeyPrefix + level);
             PlayerPrefs.DeleteKey(BestTimeSecondsKeyPrefix + level);
             PlayerPrefs.DeleteKey(BestMovesKeyPrefix + level);
+            PlayerPrefs.DeleteKey(BestMatchesKeyPrefix + level);
         }
 
         PlayerPrefs.Save();

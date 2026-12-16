@@ -630,13 +630,13 @@ Bu aşamada yalnızca proje dokümanlarını güncelleyeceğiz. Mevcut kod, sahn
 
 ## Aşama 5. Teknik düzeltmeler
 
-- [ ] 5.1 Pause ve coroutine uyumluluğu
-- [ ] 5.2 Hızlı Retry kontrolü
-- [ ] 5.3 Ekran oranına göre kart ölçeklendirme
-- [ ] 5.4 Safe Area desteği
-- [ ] 5.5 Simetrik ikon rotasyonları
-- [ ] 5.6 Kaybetme ekranı istatistikleri
-- [ ] 5.7 GameManager sorumluluklarının sadeleştirilmesi
+- [x] 5.1 Pause ve coroutine uyumluluğu
+- [x] 5.2 Hızlı Retry kontrolü
+- [x] 5.3 Ekran oranına göre kart ölçeklendirme
+- [x] 5.4 Safe Area desteği
+- [x] 5.5 Simetrik ikon rotasyonları
+- [x] 5.6 Kaybetme ekranı istatistikleri
+- [x] 5.7 GameManager sorumluluklarının sadeleştirilmesi
 
 ## Aşama 6. Görsel iyileştirme
 

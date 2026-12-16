@@ -18,8 +18,7 @@ public class GameManager : MonoBehaviour
     [SerializeField, Range(0f, 0.3f)] private float horizontalMarginRatio = 0.08f;
     [SerializeField, Range(0f, 0.4f)] private float verticalMarginRatio = 0.1f;
 
-    [Header("Portrait Reference Frame (9:16)")]
-    [SerializeField] private float referenceAspectWidth = 9f;
+    [Header("Camera")]
     [SerializeField] private float referenceAspectHeight = 16f;
 
     [Header("Match Rules")]
@@ -46,9 +45,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Button continueButton;
     [SerializeField] private Button levelMapLink;
     [SerializeField] private GameObject levelFailedPanel;
-    [SerializeField] private TextMeshProUGUI levelFailedBestText;
-    [SerializeField] private TextMeshProUGUI levelFailedLevelText;
-    [SerializeField] private TextMeshProUGUI levelFailedTimeReachedText;
+    [SerializeField] private TextMeshProUGUI failedSubtitle;
+    [SerializeField] private TextMeshProUGUI failedMatches;
+    [SerializeField] private TextMeshProUGUI failedBest;
+    [SerializeField] private TextMeshProUGUI failedMoves;
     [UnityEngine.Serialization.FormerlySerializedAs("retryButton")]
     [SerializeField] private Button failedMapButton;
     [SerializeField] private Button backToMenuButton;
@@ -114,7 +114,7 @@ public class GameManager : MonoBehaviour
     private static readonly Color NormalTimerColor = HexColor("4FD1C5");
     private static readonly Color UrgentTimerColor = HexColor("F6AD55");
 
-    private readonly List<GameObject> spawnedCards = new List<GameObject>();
+    private CardBoard board;
     private readonly List<CardIdentity> flippedCards = new List<CardIdentity>(2);
     private bool inputLocked;
     private int pairCount;
@@ -123,8 +123,6 @@ public class GameManager : MonoBehaviour
     private int lastStarsEarned;
 
     private LevelData activeLevelData;
-    private int columns = 4;
-    private int rows = 4;
 
     private float timeRemaining;
     private bool timerRunning;
@@ -133,11 +131,13 @@ public class GameManager : MonoBehaviour
     // True once either the win or the fail condition has fired for the
     // current round. Keeps the two mutually exclusive per level attempt.
     private bool roundEnded;
+    private bool leavingRound;
 
     // True while the Pause panel is up. Distinct from inputLocked: inputLocked
     // covers the brief flip/match resolution window and must never pause the
     // timer, while isPaused is the explicit player pause and must freeze it.
     private bool isPaused;
+    private float timeScaleBeforePause;
 
     public LevelData ActiveLevelData => activeLevelData;
 
@@ -147,9 +147,8 @@ public class GameManager : MonoBehaviour
         WireEndScreenButtons();
         SetupPauseToggles();
         currentLevel = LevelSelection.ConsumeOrContinue();
-        LoadLevelData();
-        SetupCamera();
-        SpawnGrid();
+        activeLevelData = LevelCatalog.Instance.GetLevel(currentLevel);
+        StartRound();
     }
 
     // Debug hook: right-click the GameManager component header in the
@@ -268,6 +267,9 @@ public class GameManager : MonoBehaviour
         }
 
         isPaused = true;
+        // Card animations and the hint and mismatch waits all use scaled time.
+        timeScaleBeforePause = Time.timeScale;
+        Time.timeScale = 0f;
         if (pausePanel != null)
         {
             pausePanel.SetActive(true);
@@ -290,7 +292,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        isPaused = false;
+        RestoreGameplayTime();
         if (pausePanel != null)
         {
             pausePanel.SetActive(false);
@@ -302,52 +304,20 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Fresh allowance per level attempt, not a persistent pool: 1-3 get 3,
-    // 4-6 get 2, 7-9 get 1, 10+ get 0 (hint button stays visible but
-    // disabled/dimmed there, matching the difficulty curve past the time
-    // floor - see PRD.md's level progression table).
-    private static int GetHintAllowanceForLevel(int level)
+    private void RestoreGameplayTime()
     {
-        if (level <= 3)
-        {
-            return 3;
-        }
-        if (level <= 6)
-        {
-            return 2;
-        }
-        if (level <= 9)
-        {
-            return 1;
-        }
-        return 0;
+        if (!isPaused) return;
+
+        Time.timeScale = timeScaleBeforePause;
+        isPaused = false;
     }
 
-    // Weighted 0.6 toward moveRatio rather than timeRatio: past the 15s
-    // time floor (PRD.md level 10+) timeRatio increasingly reflects
-    // reaction speed rather than skill, while moveRatio (memory accuracy)
-    // stays a meaningful signal at any grid size. Both ratios are already
-    // normalized to the level's own par (LevelData's time limit and
-    // pairCount), so the same thresholds apply uniformly across levels
-    // without needing to scale per difficulty. Thresholds are tuned so
-    // perfect moves alone always clears 2 stars, and 3 stars needs both
-    // accuracy and time to spare.
-    private static int CalculateStarRating(float timeRatio, float moveRatio)
+    private void OnDisable()
     {
-        float combinedScore = 0.4f * timeRatio + 0.6f * moveRatio;
-
-        if (combinedScore >= 0.75f)
-        {
-            return ProgressSummary.StarsPerLevel;
-        }
-
-        if (combinedScore >= 0.45f)
-        {
-            return 2;
-        }
-
-        return 1;
+        // Leaving a paused round must not freeze the next scene.
+        RestoreGameplayTime();
     }
+
 
     private void UpdateHintUI()
     {
@@ -433,17 +403,10 @@ public class GameManager : MonoBehaviour
     private bool TryFindRandomUnmatchedPair(out CardIdentity a, out CardIdentity b)
     {
         List<CardIdentity> faceDown = new List<CardIdentity>();
-        foreach (GameObject go in spawnedCards)
+        foreach (CardIdentity card in board.Cards)
         {
-            if (go == null)
-            {
-                continue;
-            }
-            CardIdentity identity = go.GetComponent<CardIdentity>();
-            if (identity != null && identity.State == CardIdentity.CardState.FaceDown)
-            {
-                faceDown.Add(identity);
-            }
+            if (card.State == CardIdentity.CardState.FaceDown)
+                faceDown.Add(card);
         }
 
         for (int i = faceDown.Count - 1; i > 0; i--)
@@ -473,15 +436,9 @@ public class GameManager : MonoBehaviour
         return false;
     }
 
-    private void LoadLevelData()
-    {
-        activeLevelData = LevelCatalog.Instance.GetLevel(currentLevel);
-        columns = activeLevelData.columns;
-        rows = activeLevelData.rows;
-    }
-
     private void Update()
     {
+        board.Fit(Screen.safeArea);
         // Runs unconditionally so the timer is never paused by the flip/match
         // resolution lock, and never affects that logic either.
         TickTimer();
@@ -573,6 +530,8 @@ public class GameManager : MonoBehaviour
         CardIdentity second = flippedCards[1];
         flippedCards.Clear();
 
+        // Count the attempt even when time expires during the mismatch delay.
+        moveCount++;
         inputLocked = true;
         StartCoroutine(ResolvePair(first, second));
     }
@@ -586,18 +545,17 @@ public class GameManager : MonoBehaviour
             a.SetMatched();
             b.SetMatched();
             matchCount++;
+            UpdateUI();
             PlayMatchSound();
         }
         else
         {
+            UpdateUI();
             PlayMismatchSound();
             yield return new WaitForSeconds(mismatchFlipBackDelay);
             a.FlipFaceDown();
             b.FlipFaceDown();
         }
-
-        moveCount++;
-        UpdateUI();
 
         inputLocked = false;
 
@@ -739,7 +697,7 @@ public class GameManager : MonoBehaviour
         float timeLimit = activeLevelData != null ? activeLevelData.timeLimitSeconds : 60f;
         float timeRatio = timeRemaining / timeLimit;
         float moveRatio = (float)pairCount / moveCount;
-        lastStarsEarned = CalculateStarRating(timeRatio, moveRatio);
+        lastStarsEarned = RoundRules.CalculateStarRating(timeRatio, moveRatio);
         ProgressData.SetBestStarsIfHigher(currentLevel, lastStarsEarned);
         ProgressData.SetBestTimeIfFaster(currentLevel, timeLimit - timeRemaining);
         ProgressData.SetBestMovesIfLower(currentLevel, moveCount);
@@ -756,6 +714,8 @@ public class GameManager : MonoBehaviour
         }
 
         roundEnded = true;
+        // Cancel pending hint and mismatch waits before they can update the failed round.
+        StopAllCoroutines();
         ShowLevelFailed();
     }
 
@@ -829,20 +789,12 @@ public class GameManager : MonoBehaviour
             levelFailedPanel.SetActive(true);
         }
 
-        if (levelFailedBestText != null)
-        {
-            levelFailedBestText.text = "<color=#F6AD55>" + matchCount + "</color> / " + pairCount;
-        }
-
-        if (levelFailedLevelText != null)
-        {
-            levelFailedLevelText.text = currentLevel.ToString();
-        }
-
-        if (levelFailedTimeReachedText != null)
-        {
-            levelFailedTimeReachedText.text = FormatMinutesSeconds(timeRemaining);
-        }
+        int best = ProgressData.RecordMatches(currentLevel, matchCount);
+        int left = pairCount - matchCount;
+        failedSubtitle.text = $"Level {currentLevel} · {left} {(left == 1 ? "pair" : "pairs")} left";
+        failedMatches.text = $"<color=#F6AD55>{matchCount}</color> / {pairCount}";
+        failedBest.text = best.ToString();
+        failedMoves.text = moveCount.ToString();
 
         if (endScreenBackground != null)
         {
@@ -890,7 +842,7 @@ public class GameManager : MonoBehaviour
 
     public void OnContinueClicked()
     {
-        SceneManager.LoadScene("LevelMap");
+        LeaveRound("LevelMap");
     }
 
     private void OnWinLinkClicked()
@@ -903,196 +855,39 @@ public class GameManager : MonoBehaviour
 
     private void OnFailedMapClicked()
     {
-        LevelSelection.ReturnAfterLoss(currentLevel);
-        SceneManager.LoadScene("LevelMap");
+        LeaveRound("LevelMap", retry: true);
     }
 
     public void OnBackToMenuClicked()
     {
-        SceneManager.LoadScene("MainMenu");
+        LeaveRound("MainMenu");
     }
 
-    private void SetupCamera()
+    private void LeaveRound(string destination, bool retry = false)
+    {
+        if (leavingRound) return;
+
+        leavingRound = true;
+        if (retry) LevelSelection.ReturnAfterLoss(currentLevel);
+        SceneManager.LoadScene(destination);
+    }
+
+    private void StartRound()
     {
         Camera cam = Camera.main;
-        if (cam == null)
-        {
-            return;
-        }
-
         cam.orthographic = true;
         cam.orthographicSize = referenceAspectHeight / 2f;
-    }
+        pairCount = activeLevelData.columns * activeLevelData.rows / 2;
+        board = new CardBoard(transform, cam, cardPrefab, activeLevelData, currentLevel,
+            cellSpacing, new Vector2(horizontalMarginRatio, verticalMarginRatio));
 
-    private void SpawnGrid()
-    {
-        if (cardPrefab == null)
-        {
-            Debug.LogError("GameManager: Card prefab is not assigned.");
-            return;
-        }
-
-        foreach (GameObject existing in spawnedCards)
-        {
-            if (existing != null)
-            {
-                Destroy(existing);
-            }
-        }
-        spawnedCards.Clear();
-        flippedCards.Clear();
-        inputLocked = false;
-        moveCount = 0;
-        matchCount = 0;
-        roundEnded = false;
-        isPaused = false;
-        if (pausePanel != null)
-        {
-            pausePanel.SetActive(false);
-        }
-        hintsRemaining = GetHintAllowanceForLevel(currentLevel);
+        pausePanel.SetActive(false);
+        hintsRemaining = RoundRules.GetHintAllowanceForLevel(currentLevel);
         UpdateHintUI();
         HideEndPanels();
         ResetTimer();
         UpdateLevelText();
-
-        pairCount = (columns * rows) / 2;
-        List<PairIdentity> cardIdentities = BuildShuffledCardIdentities(pairCount);
-
-        float nativeCardSize = GetNativeCardSize();
-        float usableWidth = referenceAspectWidth * (1f - 2f * horizontalMarginRatio);
-        float usableHeight = referenceAspectHeight * (1f - 2f * verticalMarginRatio);
-        float cellSizeFromWidth = (usableWidth - (columns - 1) * cellSpacing) / columns;
-        float cellSizeFromHeight = (usableHeight - (rows - 1) * cellSpacing) / rows;
-        float cellSize = Mathf.Min(cellSizeFromWidth, cellSizeFromHeight);
-        float scale = nativeCardSize > 0f ? cellSize / nativeCardSize : 1f;
-
-        float gridWidth = columns * cellSize + (columns - 1) * cellSpacing;
-        float gridHeight = rows * cellSize + (rows - 1) * cellSpacing;
-
-        float startX = -gridWidth / 2f + cellSize / 2f;
-        float startY = gridHeight / 2f - cellSize / 2f;
-
-        int index = 0;
-        for (int row = 0; row < rows; row++)
-        {
-            for (int col = 0; col < columns; col++)
-            {
-                Vector3 position = new Vector3(
-                    startX + col * (cellSize + cellSpacing),
-                    startY - row * (cellSize + cellSpacing),
-                    0f);
-
-                GameObject card = Instantiate(cardPrefab, position, Quaternion.identity, transform);
-                card.name = "Card_" + row + "_" + col;
-                card.transform.localScale = Vector3.one * scale;
-
-                CardIdentity identity = ApplySymbol(card, cardIdentities[index]);
-                identity.FlipFaceDown();
-
-                spawnedCards.Add(card);
-                index++;
-            }
-        }
-
         UpdateUI();
-    }
-
-    private float GetNativeCardSize()
-    {
-        Transform front = cardPrefab.transform.Find("Front");
-        SpriteRenderer sr = front != null ? front.GetComponent<SpriteRenderer>() : null;
-        if (sr != null && sr.sprite != null)
-        {
-            return sr.sprite.bounds.size.x;
-        }
-        return 1f;
-    }
-
-    // A pair's identity is (icon, rotation angle). With 8 base icons and up
-    // to 4 rotation states, that is 32 unique identities - enough for level
-    // 15's 21 pairs. Rotation is introduced gradually: levels 1-10 stay at
-    // 0 degrees only (unchanged from before), 11-12 add 180, 13-15 add the
-    // full set (0/90/180/270), lining up with the grid-size step at 13.
-    private const int IconCount = 8;
-    private static readonly int[] RotationsBeforeLevel11 = { 0 };
-    private static readonly int[] RotationsLevel11To12 = { 0, 180 };
-    private static readonly int[] RotationsLevel13Plus = { 0, 90, 180, 270 };
-
-    private struct PairIdentity
-    {
-        public int IconIndex;
-        public int RotationDegrees;
-    }
-
-    private int[] GetAllowedRotations()
-    {
-        if (currentLevel >= 13)
-        {
-            return RotationsLevel13Plus;
-        }
-        if (currentLevel >= 11)
-        {
-            return RotationsLevel11To12;
-        }
-        return RotationsBeforeLevel11;
-    }
-
-    private List<PairIdentity> BuildShuffledCardIdentities(int pairCount)
-    {
-        int[] allowedRotations = GetAllowedRotations();
-
-        List<PairIdentity> pool = new List<PairIdentity>(IconCount * allowedRotations.Length);
-        foreach (int rotation in allowedRotations)
-        {
-            for (int icon = 0; icon < IconCount; icon++)
-            {
-                pool.Add(new PairIdentity { IconIndex = icon, RotationDegrees = rotation });
-            }
-        }
-
-        ShufflePairIdentities(pool);
-
-        if (pairCount > pool.Count)
-        {
-            Debug.LogError("GameManager: level " + currentLevel + " needs " + pairCount + " pairs but only " + pool.Count + " unique (icon, rotation) identities are available.");
-            pairCount = pool.Count;
-        }
-
-        List<PairIdentity> cardIdentities = new List<PairIdentity>(pairCount * 2);
-        for (int i = 0; i < pairCount; i++)
-        {
-            cardIdentities.Add(pool[i]);
-            cardIdentities.Add(pool[i]);
-        }
-
-        ShufflePairIdentities(cardIdentities);
-
-        return cardIdentities;
-    }
-
-    private void ShufflePairIdentities(List<PairIdentity> list)
-    {
-        for (int i = list.Count - 1; i > 0; i--)
-        {
-            int j = Random.Range(0, i + 1);
-            PairIdentity temp = list[i];
-            list[i] = list[j];
-            list[j] = temp;
-        }
-    }
-
-    private CardIdentity ApplySymbol(GameObject card, PairIdentity pairIdentity)
-    {
-        CardIdentity identity = card.GetComponent<CardIdentity>();
-        if (identity == null)
-        {
-            identity = card.AddComponent<CardIdentity>();
-        }
-
-        identity.ApplyIcon(pairIdentity.IconIndex, pairIdentity.RotationDegrees);
-
-        return identity;
     }
 
     // Audio hooks: no clips wired up yet, these are placeholders so sound
