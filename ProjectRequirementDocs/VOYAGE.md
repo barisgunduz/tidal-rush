@@ -1,6 +1,6 @@
 # A voyage worth returning to
 
-Design proposal for [stages 6 through 16](ROADMAP.md). The [current build](PRD.md) still has 15 timed matching boards. The numbers below are starting points for tests.
+Design proposal for [stages 6 through 16](ROADMAP.md). The [current build](PRD.md) still has 15 timed matching boards. The numbers below are starting points for tests. See the [stage 6 results](BALANCE.md) for current candidate settings.
 
 ## What a session feels like
 
@@ -61,7 +61,7 @@ If alternate routes prove too costly for launch, keep both games freely playable
 
 ## Balance protocol
 
-The current final board needs at least 42 taps in 15 seconds. In an exploratory simulation the median was 66 taps including 12 misses. The model remembered every seen card, took 0.25 seconds per tap and waited 0.7 seconds after each miss in place of the normal next tap interval. That gives about 21.9 seconds. This is a design warning. It cannot predict human completion rates.
+The stage 5 final board needed at least 42 taps in 15 seconds. In an exploratory simulation the median was 66 taps including 12 misses. The model remembered every seen card, took 0.25 seconds per tap and waited 0.7 seconds after each miss in place of the normal next tap interval. That gives about 21.9 seconds. This is a design warning. It cannot predict human completion rates.
 
 | Pairs | Starting budgets to compare | Target experience |
 |---|---|---|

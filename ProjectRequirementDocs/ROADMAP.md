@@ -2,7 +2,7 @@
 
 This is the active plan from stage 6 onward. [Backlog](BACKLOG.md) records what runs today. [PRD](PRD.md) describes the shipped-to-repository rules and [Voyage design](VOYAGE.md) defines the proposed changes. The [original review](codex-analysis.md) preserves the completed stages 1 through 5 and earlier ideas. The new numbering replaces its open checklist.
 
-**Next task is 6.1.** Work in order. Check an item only after recording evidence in the backlog. Each stage ends with a playable build or a documented decision. No stage below is implemented by this planning update.
+**Stage 6 candidate is playable.** [Evidence and remaining tests](BALANCE.md) distinguish scripted checks from human observations. Complete the human baseline comparison and real touchscreen passes before approving the balance. Stage 7 is next in development order.
 
 ## Release choices
 
@@ -17,11 +17,11 @@ The first ten levels are a test slice. An upgrade must never shrink the current 
 
 ## Stage 6. Fair rounds and fast retry
 
-- [ ] 6.1 Establish the baseline. Record time to first tap, pairs found, moves, mismatch waits, time left, hints, retries and exit point for levels 1, 5, 10, 11, 13 and 15. Use local test notes and fresh test saves. Separate first plays from replays.
-- [ ] 6.2 Test a timer that starts on the first card or hint. Compare two time budgets per board size using the [balance protocol](VOYAGE.md#balance-protocol). Teach rotation before testing speed.
-- [ ] 6.3 Add one-tap RETRY to failure. Keep LEVEL MAP and menu access. Exercise double taps, timeout during reveals and pause.
-- [ ] 6.4 Tune star thresholds and hints. Show a reason for the next star and compare personal records. Keep legacy bests.
-- [ ] 6.5 Test on touch screens. Repeat the hardest five boards. Do not require a lucky opening, Rush or paid help to finish.
+- [ ] 6.1 Collect human observations alongside the completed simulation baseline. Record time to first tap, pairs found, moves, mismatch waits, time left, hints, retries and exit point for levels 1, 5, 10, 11, 13 and 15. Use local test notes and fresh test saves. Separate first plays from replays.
+- [x] 6.2 Test a timer that starts on the first card or hint. Compare two time budgets per board size using the [balance protocol](VOYAGE.md#balance-protocol). Teach rotation before testing speed.
+- [x] 6.3 Add one-tap RETRY to failure. Keep LEVEL MAP and menu access. Exercise double taps, timeout during reveals and pause.
+- [x] 6.4 Tune star thresholds and hints. Show a reason for the next star and compare personal records. Keep legacy bests.
+- [ ] 6.5 Test on physical touch screens after the completed virtual touch passes. Repeat the hardest five boards. Do not require a lucky opening, Rush or paid help to finish.
 
 ## Stage 7. Tidal Rush and a first surprise
 

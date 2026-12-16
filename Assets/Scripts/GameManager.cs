@@ -29,14 +29,18 @@ public class GameManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI matchesText;
     [SerializeField] private TextMeshProUGUI timerText;
     [SerializeField] private TextMeshProUGUI levelText;
+    [SerializeField] private TextMeshProUGUI startPrompt;
 
     [Header("Win/Fail UI")]
     [SerializeField] private GameObject levelCompletePanel;
     [SerializeField] private TextMeshProUGUI winHeading;
     [SerializeField] private TextMeshProUGUI winSubtitle;
+    [SerializeField] private TextMeshProUGUI starGoal;
+    [SerializeField] private TextMeshProUGUI personalBest;
     [SerializeField] private TextMeshProUGUI levelCompleteTimeText;
     [SerializeField] private TextMeshProUGUI levelCompleteLevelText;
-    [SerializeField] private TextMeshProUGUI levelCompleteMatchesText;
+    [UnityEngine.Serialization.FormerlySerializedAs("levelCompleteMatchesText")]
+    [SerializeField] private TextMeshProUGUI levelCompleteMovesText;
     [SerializeField] private Image levelCompleteStar1;
     [SerializeField] private Image levelCompleteStar2;
     [SerializeField] private Image levelCompleteStar3;
@@ -51,6 +55,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI failedMoves;
     [UnityEngine.Serialization.FormerlySerializedAs("retryButton")]
     [SerializeField] private Button failedMapButton;
+    [SerializeField] private Button directRetryButton;
     [SerializeField] private Button backToMenuButton;
     // Full screen art backdrop shown behind the end panels, since the panels
     // themselves are small centered boxes, not full screen. Toggled with
@@ -125,6 +130,8 @@ public class GameManager : MonoBehaviour
     private LevelData activeLevelData;
 
     private float timeRemaining;
+    private float elapsedSeconds;
+    private int firstActionFrame;
     private bool timerRunning;
     private bool timerUrgent;
 
@@ -163,6 +170,7 @@ public class GameManager : MonoBehaviour
 
     private void WireEndScreenButtons()
     {
+        directRetryButton.onClick.AddListener(OnRetryClicked);
         if (continueButton != null)
         {
             continueButton.onClick.AddListener(OnContinueClicked);
@@ -318,6 +326,11 @@ public class GameManager : MonoBehaviour
         RestoreGameplayTime();
     }
 
+    private void OnApplicationPause(bool suspended)
+    {
+        if (suspended && timerRunning) OnPauseClicked();
+    }
+
 
     private void UpdateHintUI()
     {
@@ -377,6 +390,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        StartClock();
         a.FlipFaceUp();
         b.FlipFaceUp();
 
@@ -517,6 +531,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        StartClock();
         card.FlipFaceUp();
         PlayFlipSound();
         flippedCards.Add(card);
@@ -590,9 +605,13 @@ public class GameManager : MonoBehaviour
 
     private void ResetTimer()
     {
-        float duration = activeLevelData != null ? activeLevelData.timeLimitSeconds : 60f;
-        timeRemaining = duration;
-        timerRunning = true;
+        timeRemaining = activeLevelData.timeLimitSeconds;
+        elapsedSeconds = 0f;
+        timerRunning = false;
+        startPrompt.text = currentLevel >= 11
+            ? "Match the symbol and its direction"
+            : "Tap a card to start";
+        startPrompt.gameObject.SetActive(true);
         timerUrgent = false;
 
         if (timerText != null)
@@ -604,18 +623,20 @@ public class GameManager : MonoBehaviour
         UpdateTimerDisplay();
     }
 
+    private void StartClock()
+    {
+        if (timerRunning) return;
+        firstActionFrame = Time.frameCount;
+        timerRunning = true;
+        startPrompt.gameObject.SetActive(false);
+    }
+
     private void TickTimer()
     {
-        if (!timerRunning)
-        {
-            return;
-        }
+        // Hint clicks can arrive before Update. Exclude time before the first input.
+        if (!timerRunning || isPaused || Time.frameCount == firstActionFrame) return;
 
-        if (isPaused)
-        {
-            return;
-        }
-
+        elapsedSeconds += Time.deltaTime;
         timeRemaining -= Time.deltaTime;
 
         if (timeRemaining <= 0f)
@@ -694,16 +715,40 @@ public class GameManager : MonoBehaviour
         if (unlocked > previous)
             LevelSelection.ReturnAfterUnlock(unlocked);
 
-        float timeLimit = activeLevelData != null ? activeLevelData.timeLimitSeconds : 60f;
-        float timeRatio = timeRemaining / timeLimit;
-        float moveRatio = (float)pairCount / moveCount;
-        lastStarsEarned = RoundRules.CalculateStarRating(timeRatio, moveRatio);
+        int moveTarget = RoundRules.MoveTarget(pairCount);
+        int timeTarget = RoundRules.TimeTarget(activeLevelData.timeLimitSeconds);
+        lastStarsEarned = RoundRules.CalculateStarRating(moveCount, elapsedSeconds, moveTarget, timeTarget);
+        float previousTime = ProgressData.GetBestTimeSeconds(currentLevel);
+        int previousMoves = ProgressData.GetBestMoves(currentLevel);
         ProgressData.SetBestStarsIfHigher(currentLevel, lastStarsEarned);
-        ProgressData.SetBestTimeIfFaster(currentLevel, timeLimit - timeRemaining);
+        ProgressData.SetBestTimeIfFaster(currentLevel, elapsedSeconds);
         ProgressData.SetBestMovesIfLower(currentLevel, moveCount);
+        ShowRecords(previousTime, previousMoves, moveTarget, timeTarget);
 
         PlayLevelCompleteSound();
         ShowLevelComplete();
+    }
+
+    private void ShowRecords(float previousTime, int previousMoves, int moveTarget, int timeTarget)
+    {
+        float bestTime = ProgressData.GetBestTimeSeconds(currentLevel);
+        int bestMoves = ProgressData.GetBestMoves(currentLevel);
+        bool faster = previousTime > 0f && bestTime < previousTime;
+        bool fewer = previousMoves > 0 && bestMoves < previousMoves;
+        string label = faster || fewer ? "New best" : "Best";
+        personalBest.text = $"{label}  {FormatFinishTime(bestTime)}  ·  {bestMoves} moves";
+        starGoal.text = lastStarsEarned switch
+        {
+            1 => $"2 stars: finish in {moveTarget} moves or fewer",
+            2 => $"3 stars: {moveTarget} moves or fewer in {timeTarget}s",
+            _ => "All three stars earned"
+        };
+    }
+
+    // A run just over the star threshold must not appear to meet it.
+    private static string FormatFinishTime(float seconds)
+    {
+        return $"{Mathf.Ceil(seconds * 100f) / 100f:0.00}s";
     }
 
     private void OnTimerExpired()
@@ -728,7 +773,7 @@ public class GameManager : MonoBehaviour
 
         if (levelCompleteTimeText != null)
         {
-            levelCompleteTimeText.text = FormatMinutesSeconds(timeRemaining);
+            levelCompleteTimeText.text = FormatFinishTime(elapsedSeconds);
         }
 
         if (levelCompleteLevelText != null)
@@ -736,9 +781,9 @@ public class GameManager : MonoBehaviour
             levelCompleteLevelText.text = currentLevel.ToString();
         }
 
-        if (levelCompleteMatchesText != null)
+        if (levelCompleteMovesText != null)
         {
-            levelCompleteMatchesText.text = "<color=#4FD1C5>" + matchCount + "</color> / " + pairCount;
+            levelCompleteMovesText.text = moveCount.ToString();
         }
 
         UpdateLevelCompleteStars();
@@ -856,6 +901,12 @@ public class GameManager : MonoBehaviour
     private void OnFailedMapClicked()
     {
         LeaveRound("LevelMap", retry: true);
+    }
+
+    private void OnRetryClicked()
+    {
+        if (leavingRound || !roundEnded || !LevelSelection.TrySelect(currentLevel)) return;
+        LeaveRound("MainGame");
     }
 
     public void OnBackToMenuClicked()

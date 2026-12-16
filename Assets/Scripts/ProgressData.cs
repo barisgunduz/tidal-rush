@@ -37,7 +37,9 @@ public static class ProgressData
 {
     private const string UnlockedLevelKey = "TidalRush.UnlockedLevel";
     private const string BestStarsKeyPrefix = "TidalRush.BestStars.";
-    private const string BestTimeSecondsKeyPrefix = "TidalRush.BestTimeSeconds.";
+    // Preserve pre-first-tap records separately. The two clocks are not comparable.
+    private const string LegacyTimeKeyPrefix = "TidalRush.BestTimeSeconds.";
+    private const string BestTimeSecondsKeyPrefix = "TidalRush.BestTimeSeconds.v2.";
     private const string BestMovesKeyPrefix = "TidalRush.BestMoves.";
     private const string BestMatchesKeyPrefix = "TidalRush.BestMatches.";
 
@@ -153,6 +155,7 @@ public static class ProgressData
         {
             PlayerPrefs.DeleteKey(BestStarsKeyPrefix + level);
             PlayerPrefs.DeleteKey(BestTimeSecondsKeyPrefix + level);
+            PlayerPrefs.DeleteKey(LegacyTimeKeyPrefix + level);
             PlayerPrefs.DeleteKey(BestMovesKeyPrefix + level);
             PlayerPrefs.DeleteKey(BestMatchesKeyPrefix + level);
         }

@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Level_04
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelNumber: 4
-  timeLimitSeconds: 38
+  timeLimitSeconds: 45
   rows: 4
   columns: 4

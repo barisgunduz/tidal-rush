@@ -23,14 +23,14 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 |---|---|
 | Board | The shared [LevelCatalog](../Assets/Resources/LevelCatalog.asset) references Level_01 through Level_15. Each round shuffles pairs. Grid sizing accounts for both width and height. |
 | Matching | Mouse and touch input reveal cards. A match requires the same icon and rotation. A flip takes 0.30 seconds and a match pulse takes 0.18 seconds. A mismatch waits 0.7 seconds before flipping back. |
-| Difficulty | The [level table](PRD.md#level-progression) lists all 15 boards. The timer reaches 15 seconds on level 10. Larger boards and rotations begin on level 11. |
+| Difficulty | The [level table](PRD.md#level-progression) lists all 15 boards. The first flip or hint starts the clock. The timer reaches 28 seconds on level 10 and rises to 95 seconds on level 15. Larger boards and rotations begin on level 11. |
 | HUD | The HUD shows level, time, moves and matches. The countdown turns orange and pulses in the last five seconds. |
 | Local saves | ProgressData stores the highest unlocked level and each level's best stars, fastest win, fewest moves and best partial match count in PlayerPrefs. Reset clears all records and restores level 1. Sound preferences are separate. |
-| Navigation | Main menu PLAY or CONTINUE opens LevelMap. Tap an unlocked node to start its board or use PLAY for the highest unlocked level. A win unlocks the next level up to 15. Regular wins lead to the map. The final win offers the map or main menu. After a loss, Level Map selects the attempted level for Retry. Back to Menu exits directly. |
+| Navigation | Main menu PLAY or CONTINUE opens LevelMap. Tap an unlocked node to start its board or use PLAY for the highest unlocked level. A win unlocks the next level up to 15. Regular wins lead to the map. The final win offers the map or main menu. After a loss, Retry starts the same board immediately. Level Map selects the attempted level for Retry. Back to Menu exits directly. |
 
 ## Session checkpoint
 
-Stage 5 is complete. Resume at [6.1, baseline playtest](ROADMAP.md#stage-6-fair-rounds-and-fast-retry). The new plan replaces the earlier visual-first order. No stage 6 implementation has started.
+Stage 6 implementation and Editor checks are complete. [Balance report](BALANCE.md) covers the simulated baseline, 45,000 deals and virtual touches. Actual player observations and physical touchscreen testing remain open for 6.1 and 6.5. No stage 7 work has started.
 
 CardBoard fits the camera and safe area without restarting the deal. SafeAreaLayout keeps controls inside the visible frame while backgrounds fill the screen. CardDeck keeps the compass, shell and treasure map upright. RoundRules owns star thresholds and hint allowances.
 
@@ -42,7 +42,7 @@ Play Mode checks covered the level 2 to 3 unlock, replaying level 1, a level 12 
 
 ## Next work
 
-Start from the unchanged 15-level build. Follow the [balance protocol](VOYAGE.md#balance-protocol) before changing any timer. Use a separate test save. For each observed run, record the following in local test notes.
+For the human comparison use separate builds of baseline e323383 and the candidate. Follow the [balance protocol](VOYAGE.md#balance-protocol) before changing any timer. Use a separate test save. For each observed run, record the following in local test notes.
 
 | Build and device | Level and deal | First play or replay | First tap delay | Pairs and moves | Misses and hints | Seconds left | Retry or exit | Observer note |
 |---|---|---|---|---|---|---|---|---|
@@ -50,7 +50,7 @@ Start from the unchanged 15-level build. Follow the [balance protocol](VOYAGE.md
 
 **6.1 exit criteria.** Cover levels 1, 5, 10, 11, 13 and 15. Separate human observations from simulations. Identify the first difficulty spike and propose two budgets to compare per board size. Record device and sample limitations. Follow [the roadmap](ROADMAP.md) for subsequent tasks.
 
-Device and cold restart checks remain open. Audio playback, direct retry, streaks, encounters, the logbook, extra boards, rewards and monetization are pending.
+Device and cold restart checks remain open. Audio playback, streaks, encounters, the logbook, extra boards, rewards and monetization are pending.
 
 ## Issue register
 
@@ -66,8 +66,8 @@ Device and cold restart checks remain open. Audio playback, direct retry, streak
 | 6 | Implemented | Quit confirmation is available from MainMenu and Settings. |
 | 7 | Review on device | Check icon readability on the largest boards. |
 | 25 | Verified in Play Mode | Pause freezes scaled time for flips, match pulses, hints and mismatches. Resume and leaving the paused scene restore the previous time scale. The timer advanced normally in a new round after returning through MainMenu. |
-| 26 | Verified in Play Mode | Levels 1 to 3 grant 3 hints, 4 to 6 grant 2, 7 to 9 grant 1 and 10 onward grant 0. A hint reveals a random face-down pair for 1.5 seconds without adding a move. At zero the button dims and disables. Pause preserves the reveal. Timeout cancels it. |
-| 27 | Implemented, balance pending | [Star scoring](PRD.md#stars-and-local-progress) uses time and move efficiency. The result shows this run's rating. ProgressData keeps the highest rating. |
+| 26 | Verified in Play Mode | Levels 1 to 3 grant 3 hints, 4 to 6, 11 and 13 grant 2, and all others grant 1. A hint reveals a random face-down pair for 1.5 seconds without adding a move. At zero the button dims and disables. Pause preserves the reveal. Timeout cancels it. |
+| 27 | Implemented, balance pending | [Star scoring](PRD.md#stars-and-local-progress) uses time and move efficiency. The result shows this run's rating, next goal and personal records. ProgressData keeps the highest rating. |
 | 28 | Map implemented | [LevelMap](../Assets/Scenes/LevelMap.unity) follows [SS7](Screenshots/SS7%20-%20Level%20Map.png) with a live star total, scrollable route, node states and automatic focus. The main menu opens the map. Unlocked nodes start their boards. Both result panels offer a return to the map. |
 | 29 | Implemented | Settings and Pause share persistent SFX and music preferences. Audio playback is tracked under 8 and 16. |
 
@@ -111,7 +111,7 @@ Device and cold restart checks remain open. Audio playback, direct retry, streak
 - [x] Pause during a hint or mismatch. Verify the wait resumes with the timer.
 - [x] Retry immediately after a timeout during a pending reveal. Check for stale card references and input locks.
 - [ ] Verify save persistence, best-star retention, progress reset and separate audio preferences.
-- [ ] Check the 15-second limit on levels 11 through 15, especially the 21-pair final board. Review rotated symbol readability, star thresholds and hint allowances.
+- [ ] Check the candidate time limits on levels 11 through 15, especially the 21-pair final board. Review rotated symbol readability, star thresholds and hint allowances.
 - [ ] Check safe areas, board edges and touch targets on tall phones and tablets. Compare screen captures with the approved mockups.
 - [x] Verify both result paths, replay, final completion and Settings navigation in Play Mode.
 
