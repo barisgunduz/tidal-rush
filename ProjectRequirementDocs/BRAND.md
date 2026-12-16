@@ -92,7 +92,7 @@ Bordered content panels (for example the Settings AUDIO panel, or any future sta
 Vertical rhythm between major screen sections (for example between a panel and the button group beneath it, or between a title block and the content beneath it):
 - Gap: XL (48px)
 
-Any screen being built or restyled must use these exact values rather than approximating proportions from a mockup image by eye. If a mockup appears to suggest a different spacing, this specification takes precedence, treat the mockup as a style and content reference, not a pixel ruler.
+Start with these layout values and shared prefabs. Adjust composition for safe areas, accessibility and demonstrated usability improvements. Document deliberate changes to shared measurements here before applying them across screens.
 
 ## Background and Logo Assets
 Two illustration assets were produced externally (via AI design tools) and approved as the visual direction, both live under Assets/Art:
@@ -100,6 +100,19 @@ Two illustration assets were produced externally (via AI design tools) and appro
 - Assets/Art/Logos/logo_wave.png: a standalone stylized teal wave mark, transparent background, used as a logo graphic above the "Tidal Rush" title on the Main Menu
 
 Both assets are approved for these screens. Settings also uses the lighthouse background with a dark overlay.
+
+## Voyage identity
+
+Treat the approved screens as references for hierarchy and atmosphere. Preserve the existing palette, Manrope assets and shared controls. Document improvements using side-by-side captures at the same resolution. Check small screens and touch targets before accepting a change.
+
+- Calm Waters uses the open horizon and a steady beacon. Deep Current brings the chart closer. Storm Tide adds distant weather and calmer intervals between peaks. Keep the board still during recall.
+- Give Mira an original silhouette, a weathered lantern and a chart case. Her lines should sound like observations from a working sailor. Aim for one vivid detail and one invitation. Put longer history and sources in the logbook.
+- Use FACT, HISTORY and TALE labels. Distinguish earned items from paid packs with explicit text. SAIL ON always remains clear beside an optional encounter.
+- Use the current teal for the streak and keep orange for urgency. Support each cue with a shape, word or number. Never rely on flashing, sound or color alone.
+- Reduced motion replaces moving water and camera sweeps with static states. A reward animation may never delay retry, navigation or pause. Keep alternate card backs uniform and equally legible.
+- A collection preview shows exactly what changes. Avoid urgency badges, artificial scarcity, guilt and reminders to buy.
+
+See the [voyage design](VOYAGE.md) for examples, story review and reward rules.
 
 ## App Icon Direction
 Dark navy background, a single bold symbol (compass or anchor), teal accent line work, no text on the icon itself. Should read clearly at the smallest iOS icon size.
@@ -117,7 +130,7 @@ Dark navy background, a single bold symbol (compass or anchor), teal accent line
 - Timer urgency: optional subtle heartbeat or tick under the last 5 seconds, must be possible to mute independently from music
 
 ## Writing Style Rules for All Game Text and Documentation
-- No em dashes, use a hyphen (-) or a colon (:) instead
+- Use short sentences and avoid long dashes
 - No exclamation point stacking, one is enough if used at all
 - Keep UI microcopy under 6 words where possible ("Level Complete", "Try Again", "Best Time: 42s")
 - All documentation and in game text in English

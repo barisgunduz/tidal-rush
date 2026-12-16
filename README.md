@@ -2,6 +2,12 @@
 
 Tidal Rush is a portrait memory game for mobile. Find every pair before time runs out. The first ten levels give you progressively less time. The last five keep the timer at 15 seconds and add more cards and rotated symbols.
 
+## Direction
+
+The description below covers the current 15-level build. The [active roadmap](ProjectRequirementDocs/ROADMAP.md) starts with a difficulty study at 6.1. The [voyage design](ProjectRequirementDocs/VOYAGE.md) proposes three regions, a streak bonus, short signal and navigation games, a sailor's logbook and earned card backs. These features are planned.
+
+The launch plan keeps the whole voyage free and offline. A later optional collection of visual themes would fund new content without changing the odds, time budget or access to the ending.
+
 ## Run in the Unity Editor
 
 1. Install Git LFS. Use Unity Hub to install Unity **6000.5.9f1**. The project pins the Editor version in [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt).
@@ -42,6 +48,8 @@ The game uses C#, URP 2D, the new Input System and TextMeshPro with Manrope SDF 
 
 ## Documentation
 
+- [Roadmap](ProjectRequirementDocs/ROADMAP.md) lists milestones, release decisions and the next task.
+- [Voyage design](ProjectRequirementDocs/VOYAGE.md) covers pacing, activities, stories, rewards, commercial safeguards and playtests.
 - [Backlog](ProjectRequirementDocs/BACKLOG.md) tracks implementation status, known issues and manual checks.
 - [Product requirements](ProjectRequirementDocs/PRD.md) explain game rules and design goals.
 - [Brand guide](ProjectRequirementDocs/BRAND.md) covers visuals, motion and UI copy.

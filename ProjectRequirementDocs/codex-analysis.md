@@ -1,3 +1,5 @@
+> **Arşiv.** İlk inceleme ve tamamlanan 1 ile 5. aşamalar burada korunuyor. Bu dosyadaki eski durum tespitleri, 6. aşamadan sonraki öneriler ve açık görevler tarihsel kayıttır. Güncel sırayı [yol haritasından](ROADMAP.md), oyun kararlarını [seyir tasarımından](VOYAGE.md), uygulanan işleri [görev listesinden](BACKLOG.md) takip edin. Sıradaki görev 6.1, mevcut zorluk seviyesinin ölçülmesi.
+
 Projeyi detaylı olarak inceledim. PRD, BRAND, BACKLOG ve README belgelerini, C# kodlarını, 15 bölümün verilerini, prefab yapısını, tasarım referanslarını ve Unity MCP üzerinden aktif sahneyi kontrol ettim.
 
 **Genel değerlendirmem, oyunun temelinin oldukça iyi durumda olduğu.** Eşleştirme mekaniği, bölüm sistemi, kayıt sistemi ve yıldız kazanma altyapısı büyük ölçüde hazır. Şu anda en büyük eksik, oyuncunun ilerlediğini hissetmesini sağlayacak bölüm haritası ve bunun oyun akışına bağlanması.
@@ -418,7 +420,7 @@ Bu sistemi haritada doğrudan kullanabiliriz.
 
 Burada kritik nokta, **oyuncunun ulaştığı en ileri bölüm ile oynamak için seçtiği bölümün ayrılması.**
 
-Şu anda [GameManager.cs](../Assets/Scripts/GameManager.cs#L151) açılış sırasında doğrudan en ileri bölümü yüklüyor. Harita sisteminin çalışması için bu davranışı düzenlememiz gerekiyor.
+Şu anda [GameManager.cs](../Assets/Scripts/GameManager.cs) açılış sırasında doğrudan en ileri bölümü yüklüyor. Harita sisteminin çalışması için bu davranışı düzenlememiz gerekiyor.
 
 ---
 
@@ -428,7 +430,7 @@ Burada kritik nokta, **oyuncunun ulaştığı en ileri bölüm ile oynamak için
 
 ### 8.1. Son bölüm sonsuz şekilde tekrarlanıyor
 
-[GameManager.cs](../Assets/Scripts/GameManager.cs#L925) içerisinde 15. bölüm kazanıldığında Continue butonu tekrar 15. bölümü açıyor.
+[GameManager.cs](../Assets/Scripts/GameManager.cs) içerisinde 15. bölüm kazanıldığında Continue butonu tekrar 15. bölümü açıyor.
 
 Bunun yerine tüm bölümlerin tamamlandığını gösteren bir ekran hazırlanmalı.
 
@@ -638,7 +640,11 @@ Bu aşamada yalnızca proje dokümanlarını güncelleyeceğiz. Mevcut kod, sahn
 - [x] 5.6 Kaybetme ekranı istatistikleri
 - [x] 5.7 GameManager sorumluluklarının sadeleştirilmesi
 
-## Aşama 6. Görsel iyileştirme
+## Eski planın açık maddeleri
+
+Güncel 6. aşama ve devamı [ROADMAP.md](ROADMAP.md) dosyasındadır.
+
+### Aşama 6. Görsel iyileştirme
 
 - [ ] 6.1 Gameplay tasarım kontrolü
 - [ ] 6.2 Kart görünümü ve eşleşme efektleri

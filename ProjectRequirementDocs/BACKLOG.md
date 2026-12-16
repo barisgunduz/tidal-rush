@@ -1,12 +1,12 @@
 # Tidal Rush progress and backlog
 
-[Game rules](PRD.md) · [Visual identity](BRAND.md) · [Approved mockups](Screenshots/) · [Original analysis and roadmap](codex-analysis.md)
+[Game rules](PRD.md) · [Visual identity](BRAND.md) · [Approved mockups](Screenshots/) · [Active roadmap](ROADMAP.md) · [Voyage design](VOYAGE.md) · [Archived review](codex-analysis.md)
 
 ## Current build
 
 The project uses Unity 6000.5.9f1, URP 2D and the new Input System. Keep the Editor on Standalone for development. The scenes in build order are MainMenu, MainGame, Settings and LevelMap.
 
-The status below reflects code, serialized assets and Editor references. Play Mode and device verification remain separate tasks. Roadmap numbers such as 1.1 refer to the analysis. The single numbers in the issue register preserve references from code and project instructions.
+The status below reflects code, serialized assets and Editor references. Play Mode and device verification remain separate tasks. Stages 1 through 5 use the original numbering. Use ROADMAP.md from stage 6 onward. The single numbers in the issue register preserve references from code and project instructions.
 
 ## Documentation checklist
 
@@ -30,7 +30,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 
 ## Session checkpoint
 
-Stage 5 is complete. Resume at [6.1, gameplay design review](codex-analysis.md#aşama-6-görsel-iyileştirme).
+Stage 5 is complete. Resume at [6.1, baseline playtest](ROADMAP.md#stage-6-fair-rounds-and-fast-retry). The new plan replaces the earlier visual-first order. No stage 6 implementation has started.
 
 CardBoard fits the camera and safe area without restarting the deal. SafeAreaLayout keeps controls inside the visible frame while backgrounds fill the screen. CardDeck keeps the compass, shell and treasure map upright. RoundRules owns star thresholds and hint allowances.
 
@@ -42,7 +42,15 @@ Play Mode checks covered the level 2 to 3 unlock, replaying level 1, a level 12 
 
 ## Next work
 
-Compare the gameplay visuals against SS2 and SS3. Device and cold restart checks remain open.
+Start from the unchanged 15-level build. Follow the [balance protocol](VOYAGE.md#balance-protocol) before changing any timer. Use a separate test save. For each observed run, record the following in local test notes.
+
+| Build and device | Level and deal | First play or replay | First tap delay | Pairs and moves | Misses and hints | Seconds left | Retry or exit | Observer note |
+|---|---|---|---|---|---|---|---|---|
+| Pending | | | | | | | | |
+
+**6.1 exit criteria.** Cover levels 1, 5, 10, 11, 13 and 15. Separate human observations from simulations. Identify the first difficulty spike and propose two budgets to compare per board size. Record device and sample limitations. Follow [the roadmap](ROADMAP.md) for subsequent tasks.
+
+Device and cold restart checks remain open. Audio playback, direct retry, streaks, encounters, the logbook, extra boards, rewards and monetization are pending.
 
 ## Issue register
 
@@ -67,11 +75,11 @@ Compare the gameplay visuals against SS2 and SS3. Device and cold restart checks
 
 | ID | Status | Scope |
 |---|---|---|
-| 13 | References ready | Seven approved mockups cover the menu, two board states, both results, settings and the map. |
+| 13 | References ready | Seven visual references guide the menu, two board states, both results, settings and the map. |
 | 18 | Implemented | Face-up cards use cream backgrounds and navy icons. |
 | 19 | Implemented | The lighthouse background and wave logo are available under Assets/Art. |
 | 20 | Review later | MainMenu uses the two-tone title, anchor divider and three buttons. Revisit the visual balance after the map and gameplay review. |
-| 21 | Partially implemented | Card.prefab already has the compass pattern. GameplayHUD includes the stat captions, frames, dividers, pause and hint controls. Compare Play Mode captures against SS2 and SS3 before changing layout or art. |
+| 21 | Partially implemented | Card.prefab already has the compass pattern. GameplayHUD includes the stat captions, frames, dividers, pause and hint controls. Review SS2 and SS3 in stage 8.1. Document intentional differences. |
 | 22 | Implemented | The loss panel shows the level, pairs left, matches found, best matches and moves. Winning the final board shows the total star count and map and menu actions. |
 | 23 | Implemented | Settings uses the lighthouse background, audio panel and shared buttons. |
 | 24 | Decision pending | The countdown currently uses TextMeshPro with Manrope. Review digit stability and the digital numeral treatment in the mockups. |
