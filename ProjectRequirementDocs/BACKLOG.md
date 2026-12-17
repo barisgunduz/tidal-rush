@@ -30,7 +30,32 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 
 ## Session checkpoint
 
-[Stage 8](Stage8/README.md) adds still effects, the illustrated logbook and a visual update across all four scenes. The [balance report](BALANCE.md) covers the simulated baseline, paired Rush trials, virtual touches and Lighthouse Echo. Human observations and physical touchscreen checks remain open. See [roadmap](ROADMAP.md) items 6.1, 6.5, 7.2b and 7.4b.
+**17 December 2026.** The playable build on master is [69aef66](https://github.com/barisgunduz/tidal-rush/commit/69aef66f16f40777f0ca91981034fe400e3e67cc). The next development task is [10.1](ROADMAP.md#stage-10-regions-encounters-and-replay).
+
+| Stage | Implemented |
+|---|---|
+| 1 to 5 | Four scenes, 15 levels, shared catalog, scrollable map, unlocks, local records, replay, responsive boards and final results. |
+| 6 | First-action clock, revised time limits, immediate retry, hints and next-star targets. |
+| 7 | Capped Rush bonus, Mira, Lighthouse Echo and the first logbook stamp. See the [balance trials](BALANCE.md). |
+| 8 | Card feedback, stable timer digits, illustrated journal, transitions and reduced motion. See [screen comparisons](Stage8/README.md). |
+| 9 | Three music loops, 14 cues and optional vibration. All 15 boards and Echo were completed muted in Play Mode. The [audio report](AUDIO.md) covers interruptions and restoration of 65 saved fields. |
+
+### Open checks
+
+- [ ] 6.1 and 6.5. Compare first plays and replays with people. Repeat levels 11 through 15 on physical touchscreens.
+- [ ] 7.2b and 7.4b. Observe the first ten levels. Ask players to explain Rush and describe which encounters they would replay.
+- [ ] 8 and 9. Check readability, touch comfort, sustained frame pacing, speaker balance, vibration and real interruptions on hardware. Verify saves after a cold restart.
+
+### Remaining milestones
+
+1. Stage 10. Give the existing 15 stops stable IDs, varied objectives and an ending. Add Chart the Channel, expand the offline logbook and test an alternate route at stop 8. Expand to 30 only if the first route passes.
+2. Stage 11. Add badges, earned card backs, previews and record browsing. Keep launch activities free.
+3. Stage 12. Add contextual teaching, replayable help and encounter preferences.
+4. Stage 13. Validate the catalog, saves, accessibility and performance on real iOS devices.
+5. Stage 14. Prepare the signed build, TestFlight testing, store assets and submission.
+6. After launch. Evaluate daily charts, Harbor Shift, cosmetic packs, untimed exploration and endless expeditions. See the [roadmap](ROADMAP.md) for decision criteria.
+
+### Earlier Editor checks
 
 CardBoard fits the camera and safe area without restarting the deal. SafeAreaLayout keeps controls inside the visible frame while backgrounds fill the screen. CardDeck keeps the compass, shell and treasure map upright. RoundRules owns star thresholds and hint allowances.
 
@@ -110,9 +135,11 @@ Device and cold restart checks remain open. See the [audio review](AUDIO.md) for
 - [x] Exercise flip, match, mismatch, timer expiry, win, fail, retry, pause, hints and continue in Play Mode.
 - [x] Pause during a hint or mismatch. Verify the wait resumes with the timer.
 - [x] Retry immediately after a timeout during a pending reveal. Check for stale card references and input locks.
-- [ ] Verify save persistence, best-star retention, progress reset and separate audio preferences.
+- [x] Verify best-star retention, progress reset and separate audio preferences in Play Mode.
+- [ ] Verify progress and preferences after a cold restart on hardware.
 - [ ] Check the candidate time limits on levels 11 through 15, especially the 21-pair final board. Review rotated symbol readability, star thresholds and hint allowances.
-- [ ] Check safe areas, board edges and touch targets on tall phones and tablets. Compare screen captures with the approved mockups.
+- [x] Compare Editor captures with the approved mockups and test simulated safe areas.
+- [ ] Check safe areas, board edges and touch targets on physical phones and tablets.
 - [x] Verify both result paths, replay, final completion and Settings navigation in Play Mode.
 
 Roadmap 2.1 is implemented. GameManager and ProgressData use LevelCatalog.Instance.Count. To add a level, create its LevelData asset and append it to the catalog in the Inspector. Keep level numbers consecutive starting at 1 so existing progress keys retain their meaning.
