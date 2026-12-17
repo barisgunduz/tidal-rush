@@ -139,6 +139,9 @@ public class GameManager : MonoBehaviour
     private int firstActionFrame;
     private bool timerRunning;
     private bool timerUrgent;
+    private int displayedSeconds = -1;
+    private bool reducedMotion;
+    private bool newRecord;
 
     // True once either the win or the fail condition has fired for the
     // current round. Keeps the two mutually exclusive per level attempt.
@@ -588,6 +591,8 @@ public class GameManager : MonoBehaviour
         }
         else
         {
+            a.ShowMiss();
+            b.ShowMiss();
             UpdateUI();
             streak = 0;
             UpdateRush();
@@ -697,7 +702,7 @@ public class GameManager : MonoBehaviour
         UpdateTimerDisplay();
         SetTimerUrgent(timeRemaining <= urgentThresholdSeconds);
 
-        if (timerUrgent && timerText != null)
+        if (timerUrgent && !reducedMotion && timerText != null)
         {
             float pulse = 1f + Mathf.Sin(Time.time * pulseSpeed) * pulseAmplitude;
             timerText.transform.localScale = Vector3.one * pulse;
@@ -712,6 +717,8 @@ public class GameManager : MonoBehaviour
         }
 
         timerUrgent = urgent;
+        displayedSeconds = -1;
+        UpdateTimerDisplay();
 
         if (timerText != null)
         {
@@ -730,7 +737,11 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        timerText.text = FormatMinutesSeconds(timeRemaining);
+        int seconds = Mathf.CeilToInt(timeRemaining);
+        if (seconds == displayedSeconds) return;
+        displayedSeconds = seconds;
+        string clock = $"<mspace=0.66em>{FormatMinutesSeconds(timeRemaining)}</mspace>";
+        timerText.text = timerUrgent ? $"!  {clock}  !" : clock;
     }
 
     private static Color HexColor(string hex)
@@ -776,6 +787,8 @@ public class GameManager : MonoBehaviour
         int bestMoves = ProgressData.GetBestMoves(currentLevel);
         bool faster = previousTime > 0f && bestTime < previousTime;
         bool fewer = previousMoves > 0 && bestMoves < previousMoves;
+        newRecord = faster || fewer;
+        if (newRecord) personalBest.color = StarEarnedColor;
         string label = faster || fewer ? "New best" : "Best";
         personalBest.text = $"{label}  {FormatFinishTime(bestTime)}  ·  {bestMoves} moves";
         starGoal.text = lastStarsEarned switch
@@ -810,6 +823,8 @@ public class GameManager : MonoBehaviour
         if (levelCompletePanel != null)
         {
             levelCompletePanel.SetActive(true);
+            VoyageMotion.Enter(this, levelCompletePanel);
+            if (newRecord) StartCoroutine(VoyageMotion.Accent(personalBest.transform, 0.32f));
         }
 
         if (levelCompleteTimeText != null)
@@ -866,6 +881,7 @@ public class GameManager : MonoBehaviour
         bool earned = starPosition <= lastStarsEarned;
         starImage.sprite = earned ? starFilledSprite : starOutlineSprite;
         starImage.color = earned ? StarEarnedColor : StarUnearnedColor;
+        if (earned) StartCoroutine(VoyageMotion.Accent(starImage.transform, starPosition * 0.08f));
     }
 
     private void ShowLevelFailed()
@@ -873,6 +889,8 @@ public class GameManager : MonoBehaviour
         if (levelFailedPanel != null)
         {
             levelFailedPanel.SetActive(true);
+            VoyageMotion.Enter(this, levelFailedPanel);
+            StartCoroutine(VoyageMotion.Accent(failedMatches.transform, 0.08f));
         }
 
         int best = ProgressData.RecordMatches(currentLevel, matchCount);
@@ -966,6 +984,12 @@ public class GameManager : MonoBehaviour
 
     private void StartRound()
     {
+        reducedMotion = VoyageMotion.Reduced;
+        pausePanel.GetComponent<Image>().color = HexColor("0F1420");
+        VoyageMotion.AddSea(pausePanel.transform);
+        VoyageMotion.Enter(this, gameplayHud);
+        VoyageMotion.AddSea(gameplayHud.transform);
+        VoyageMotion.AddSea(endScreenBackground.transform);
         Camera cam = Camera.main;
         cam.orthographic = true;
         cam.orthographicSize = referenceAspectHeight / 2f;

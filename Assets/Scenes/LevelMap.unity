@@ -1228,6 +1228,7 @@ MonoBehaviour:
   mapContent: {fileID: 921844558}
   levelNodePrefab: {fileID: 2184004792614787596, guid: 17e7f84284c5b704b821230bd1a5de57, type: 3}
   journalFont: {fileID: 11400000, guid: f274b543e43aa3e43a85ce0455481a43, type: 2}
+  miraPortrait: {fileID: 2800000, guid: c559a98899a1fa24f8b7082b94018bf9, type: 3}
 --- !u!114 &966742812
 MonoBehaviour:
   m_ObjectHideFlags: 0

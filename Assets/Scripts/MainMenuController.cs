@@ -47,6 +47,34 @@ public class MainMenuController : MonoBehaviour
 
         HideQuitConfirm();
         UpdateContinueLabel();
+        Transform menu = continueButton.transform.parent;
+        SettingsGlyph.Attach(settingsButton.transform.Find("Icon").GetComponent<Image>());
+        VoyageMotion.Enter(this, menu.gameObject);
+        VoyageMotion.AddSea(menu);
+        var logo = (RectTransform)menu.Find("WaveLogo");
+        logo.sizeDelta = new Vector2(272, 272);
+        logo.anchoredPosition = Vector2.up * 552;
+        foreach (string title in new[] { "TitleTIDAL", "TitleRUSH" })
+        {
+            var word = menu.Find(title).GetComponent<TextMeshProUGUI>();
+            word.fontStyle |= FontStyles.Italic;
+            word.fontSize = 120;
+            word.rectTransform.anchoredPosition += Vector2.down * 32;
+        }
+        continueButton.GetComponent<RectTransform>().anchoredPosition = Vector2.down * 216;
+        settingsButton.GetComponent<RectTransform>().anchoredPosition = Vector2.down * 347;
+        quitButton.GetComponent<RectTransform>().anchoredPosition = Vector2.down * 478;
+        var summary = ProgressData.GetSummary();
+        var progress = Instantiate(continueButtonLabel, menu);
+        progress.name = "VoyageProgress";
+        progress.fontSize = 32;
+        progress.color = new Color32(232, 236, 244, 255);
+        progress.alignment = TextAlignmentOptions.Center;
+        progress.raycastTarget = false;
+        progress.rectTransform.sizeDelta = new Vector2(828, 64);
+        progress.rectTransform.anchoredPosition = Vector2.down * 48;
+        progress.text = summary.CompletedLevels == 0 ? "Match pairs before time runs out" :
+            $"<color=#4FD1C5>{summary.CompletedLevels}</color> / {summary.LevelCount} levels     <color=#4FD1C5>{summary.TotalStars}</color> / {summary.MaxStars} stars";
     }
 
     // Fresh install has no saved progress beyond level 1, so the button

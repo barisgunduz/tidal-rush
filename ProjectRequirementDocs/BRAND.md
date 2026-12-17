@@ -45,7 +45,7 @@ Use TextMeshProUGUI with the existing [Manrope SDF assets](../Assets/Fonts/Manro
 | Body copy and supporting text | `Manrope-Regular SDF` |
 | Gameplay countdown | `Manrope-SemiBold SDF` |
 
-Keep the countdown stable as digits change. Check digit width and alignment at transitions such as 00:10 to 00:09. The digital numerals in [SS3](Screenshots/SS3%20-%20Gameplay%20-%20In%20progress.png) remain a design option under [backlog item 24](BACKLOG.md). Keep Manrope for the timer pending that decision.
+Use Manrope SemiBold with 0.66 em fixed spacing for the gameplay clock. The [stage 8 review](Stage8/README.md) records digit measurements and visual comparisons. The shared buttons retain their original dimensions.
 
 ## Iconography and Symbol Set
 Default card symbol set follows a light nautical theme:

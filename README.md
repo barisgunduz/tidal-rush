@@ -6,6 +6,8 @@ Tidal Rush is a portrait memory game for mobile. Find every pair before time run
 
 The current 15-level build includes the Rush prototype and Mira's first logbook entry. Match three clean pairs in a row to earn two seconds, up to twice per round. After level 3, tap Mira's lantern or **LOGBOOK** to try Lighthouse Echo. Repeat the signals to earn a harbor stamp or choose **SAIL ON** to return to the map. The [roadmap](ProjectRequirementDocs/ROADMAP.md) tracks [balance tests](ProjectRequirementDocs/BALANCE.md) and remaining player and device checks.
 
+- **Settings > Reduce Motion** keeps the sea still and replaces flips, pulses and transitions with immediate feedback. Pair marks and time warnings remain visible. See the [stage 8 screen comparison](ProjectRequirementDocs/Stage8/README.md).
+
 The launch plan keeps the whole voyage free and offline. A later optional collection of visual themes would fund new content without changing the odds, time budget or access to the ending.
 
 ## Run in the Unity Editor

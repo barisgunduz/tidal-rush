@@ -15,7 +15,9 @@ public sealed class LighthouseEcho : MonoBehaviour
     private readonly AudioClip[] notes = new AudioClip[3];
     private TMP_FontAsset headingFont, bodyFont;
     private TextMeshProUGUI heading, message, status, marker;
-    private Button action, pause;
+    private RawImage portrait;
+    private TextMeshProUGUI chapter;
+    private Button action, pause, exit;
     private RectTransform page, panel, map;
     private ScrollRect scroll;
     private CanvasGroup mapGroup;
@@ -26,15 +28,15 @@ public sealed class LighthouseEcho : MonoBehaviour
     private int length, cursor, replays;
 
     public void Bind(RectTransform safeArea, RectTransform third, Button primary, Button secondary,
-        TMP_FontAsset font, ScrollRect mapScroll)
+        TMP_FontAsset font, ScrollRect mapScroll, Texture2D miraPortrait)
     {
         map = safeArea;
         scroll = mapScroll;
         headingFont = primary.GetComponent<ButtonContent>().Label.font;
         bodyFont = font;
         var entry = Rect(third.parent, "FirstBuoy", 210, 168, 0, 0);
-        entry.anchorMin = entry.anchorMax = third.anchorMin;
-        entry.anchoredPosition = third.anchoredPosition + Vector2.left * 380;
+        entry.anchorMin = entry.anchorMax = new Vector2(0.19f, third.anchorMin.y);
+        entry.anchoredPosition = Vector2.up * (third.anchoredPosition.y - 16);
         var buoy = Lamp(entry, 1, 0, 22, 104);
         buoy.Lit = true;
         marker = Label(entry, "", -58, 27, 210);
@@ -47,12 +49,20 @@ public sealed class LighthouseEcho : MonoBehaviour
         Tap(log, Open);
 
         // A sibling shields the entire canvas. Keep the original scroll position.
-        mapGroup = map.gameObject.AddComponent<CanvasGroup>();
+        if (!map.TryGetComponent(out mapGroup))
+            mapGroup = map.gameObject.AddComponent<CanvasGroup>();
         page = Rect(map.parent, "LighthouseEcho", 0, 0, 0, 0);
         page.anchorMin = Vector2.zero;
         page.anchorMax = Vector2.one;
         page.gameObject.AddComponent<Image>().color = Navy;
         panel = Rect(page, "Journal", 900, 1200, 0, 0);
+        portrait = Rect(panel, "Mira", 296, 296, -276, 300).gameObject.AddComponent<RawImage>();
+        portrait.texture = miraPortrait;
+        portrait.raycastTarget = false;
+        chapter = Label(panel, "TALE    /    MIRA", 400, 30, 504);
+        chapter.rectTransform.anchoredPosition = new Vector2(156, 400);
+        chapter.alignment = TextAlignmentOptions.Left;
+        chapter.color = Teal;
         heading = Label(panel, "LIGHTHOUSE ECHO", 489, 62);
         message = Label(panel, "", 320, 40, 820, true);
         status = Label(panel, "", -138, 33);
@@ -65,7 +75,8 @@ public sealed class LighthouseEcho : MonoBehaviour
         }
         action = Control(primary, "Action", -264, Act);
         pause = Control(secondary, "Pause", -407, TogglePause);
-        Control(secondary, "Exit", -550, Close).GetComponent<ButtonContent>().Label.text = "SAIL ON";
+        exit = Control(secondary, "Exit", -550, Close);
+        exit.GetComponent<ButtonContent>().Label.text = "SAIL ON";
         page.gameObject.SetActive(false);
     }
 
@@ -147,6 +158,7 @@ public sealed class LighthouseEcho : MonoBehaviour
         scroll.StopMovement();
         mapGroup.interactable = false;
         page.gameObject.SetActive(true);
+        VoyageMotion.Enter(this, page.gameObject);
         phase = Phase.Story;
         replays = 0;
         paused = false;
@@ -252,6 +264,7 @@ public sealed class LighthouseEcho : MonoBehaviour
             }
             ProgressData.RecordEcho(replays);
             phase = Phase.Complete;
+            StartCoroutine(VoyageMotion.Accent(lights[1].transform, 0));
         }
         Draw();
     }
@@ -260,7 +273,14 @@ public sealed class LighthouseEcho : MonoBehaviour
     {
         bool story = phase == Phase.Story || phase == Phase.Complete;
         bool stamped = ProgressData.EchoBest >= 0;
+        portrait.gameObject.SetActive(story);
+        chapter.gameObject.SetActive(story);
+        message.rectTransform.anchoredPosition = story ? new Vector2(156, 282) : new Vector2(0, 320);
+        message.rectTransform.sizeDelta = new Vector2(story ? 504 : 820, 220);
+        message.fontSize = story ? 34 : 40;
+        message.alignment = story ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
         pause.gameObject.SetActive(!story);
+        ((RectTransform)exit.transform).anchoredPosition = Vector2.down * (story ? 407 : 550);
         pause.GetComponent<ButtonContent>().Label.text = paused ? "RESUME" : "PAUSE";
         action.gameObject.SetActive(!paused && (story || phase == Phase.Miss || phase == Phase.Repeat));
         action.GetComponent<ButtonContent>().Label.text = story ?
@@ -275,10 +295,10 @@ public sealed class LighthouseEcho : MonoBehaviour
                 case Phase.Story:
                 case Phase.Complete:
                     message.text = stamped
-                        ? "Mira\nA boat caught our signal. That last bit of wick was just enough."
-                        : "Mira\nI fixed my lamp at the first buoy. Can you send the harbor its signal?";
+                        ? "A boat caught our signal. That last bit of wick was just enough."
+                        : "I fixed my lamp at the first buoy. Can you send the harbor its signal?";
                     status.text = stamped ? $"Harbor stamp   /   Fewest replays   {ProgressData.EchoBest}"
-                        : "Watch the lights, then tap them in order";
+                        : "Complete the signal for this stamp";
                     if (stamped) active = 1;
                     break;
                 case Phase.Example:
@@ -304,8 +324,9 @@ public sealed class LighthouseEcho : MonoBehaviour
         for (int i = 0; i < lights.Length; i++)
         {
             var lamp = lights[i];
+            lamp.rectTransform.anchoredPosition = new Vector2((i - 1) * 260, story ? 28 : 79);
             lamp.Lit = active == i;
-            lamp.Stamped = story && stamped && i == 1;
+            lamp.Stamped = story && i == 1;
             lamp.SetVerticesDirty();
             var number = lamp.GetComponentInChildren<TextMeshProUGUI>(true);
             number.gameObject.SetActive(!story);

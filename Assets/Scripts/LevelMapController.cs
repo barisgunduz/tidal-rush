@@ -17,6 +17,7 @@ public sealed class LevelMapController : MonoBehaviour
     [SerializeField] private RectTransform mapContent;
     [SerializeField] private LevelNodeUI levelNodePrefab;
     [SerializeField] private TMP_FontAsset journalFont;
+    [SerializeField] private Texture2D miraPortrait;
 
     private Rect lastSafeArea;
     private Vector2Int lastScreenSize;
@@ -28,6 +29,9 @@ public sealed class LevelMapController : MonoBehaviour
     private void Start()
     {
         FitSafeArea();
+        SettingsGlyph.Attach(settingsButton.transform.Find("Icon").GetComponent<Image>());
+        VoyageMotion.Enter(this, safeArea.gameObject);
+        VoyageMotion.AddSea(safeArea);
         ProgressSummary progress = ProgressData.GetSummary();
         starCount.text = $"{progress.TotalStars}<color=#8B93A7> / {progress.MaxStars}</color>";
         mapScroll = mapContent.GetComponentInParent<ScrollRect>();
@@ -47,7 +51,7 @@ public sealed class LevelMapController : MonoBehaviour
         if (unlockedLevel > 3)
         {
             gameObject.AddComponent<LighthouseEcho>().Bind(safeArea, nodes[2], playButton,
-                backButton, journalFont, mapScroll);
+                backButton, journalFont, mapScroll, miraPortrait);
         }
         FocusLevel(selectedLevel);
         if (scrollPosition.HasValue)
@@ -57,7 +61,7 @@ public sealed class LevelMapController : MonoBehaviour
         {
             route.Bind(nodes, unlockedLevel - 1);
             var node = nodes[unlockedLevel - 1].GetComponent<LevelNodeUI>();
-            node.RevealUnlock(() => route.Bind(nodes, unlockedLevel));
+            node.RevealUnlock(() => route.Reveal(unlockedLevel));
         }
 
         backButton.onClick.AddListener(() =>

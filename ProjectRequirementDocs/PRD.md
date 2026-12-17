@@ -6,7 +6,7 @@ The project aims to deliver a polished iOS game and document a repeatable Unity 
 
 ## Reading this document
 
-The round rules, level table, save behavior and navigation below describe the stage 7 candidate build. The [active roadmap](ROADMAP.md) defines delivery order. The [voyage design](VOYAGE.md) defines the planned experience and experiment parameters.
+The round rules, level table, save behavior and navigation below describe the stage 8 candidate build. The [active roadmap](ROADMAP.md) defines delivery order. The [voyage design](VOYAGE.md) defines the planned experience and experiment parameters.
 
 ## Current round rules
 
@@ -15,7 +15,7 @@ Cards scale as one grid inside the camera viewport and device safe area. Resizin
 1. Start a round with shuffled, face-down cards and a stationary clock. The first accepted flip or successful hint starts timing. Levels 11 through 15 remind the player to match direction before the first action. Tap or click two cards to make one move.
 2. A pair must share both symbol and orientation. Matches remain visible. A mismatch locks input for 0.7 seconds before the cards turn back over.
 3. A hint reveals a random face-down pair for 1.5 seconds without adding a move. The timer keeps running. Retry restores the level's full hint allowance.
-4. Pause freezes the countdown, card animations, hint duration and mismatch delay. It blocks card selection. Suspending an active round opens Pause. Resume continues from the same point. The countdown turns orange and pulses during the final five seconds.
+4. Pause freezes the countdown, card animations, hint duration and mismatch delay. It blocks card selection. Suspending an active round opens Pause. Resume continues from the same point. The final five seconds turn orange and add exclamation marks. The clock pulses unless Reduce Motion is enabled.
 5. Match all pairs before time runs out to win. A timeout ends the round without unlocking another level.
 6. Rush adds two seconds for three consecutive unassisted matches, up to twice per round. The final pair wins immediately. Misses and hints clear partial charge. Previously hinted pairs earn no charge. Pause preserves charge and retry clears it. Stars and best times use elapsed play time regardless of bonuses.
 

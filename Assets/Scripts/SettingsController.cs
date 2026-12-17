@@ -61,6 +61,7 @@ public class SettingsController : MonoBehaviour
 
         SetupToggle(musicToggle, musicToggleTrack, musicToggleHandle, musicOnOffText,
             SoundSettings.IsMusicEnabled(), SoundSettings.SetMusicEnabled);
+        AddMotionSetting();
 
         if (resetProgressButton != null)
         {
@@ -94,6 +95,29 @@ public class SettingsController : MonoBehaviour
 
         HideResetProgressConfirm();
         HideQuitConfirm();
+    }
+
+    private void AddMotionSetting()
+    {
+        var audio = musicToggle.transform.parent;
+        var safeArea = audio.parent;
+        VoyageMotion.Enter(this, safeArea.gameObject);
+        // Reuse the same toggle and type as the audio rows outside the audio panel.
+        var toggle = Instantiate(musicToggle, safeArea);
+        toggle.name = "ReduceMotion";
+        toggle.onValueChanged = new Toggle.ToggleEvent();
+        ((RectTransform)toggle.transform).anchoredPosition = new Vector2(300, -408);
+        var state = Instantiate(musicOnOffText, safeArea);
+        state.rectTransform.anchoredPosition = new Vector2(300, -458);
+        var label = Instantiate(audio.Find("MusicLabel").GetComponent<TextMeshProUGUI>(), safeArea);
+        label.text = "REDUCE MOTION";
+        label.rectTransform.anchoredPosition = new Vector2(-192, -408);
+        var detail = Instantiate(audio.Find("MusicSubtext").GetComponent<TextMeshProUGUI>(), safeArea);
+        detail.text = "Use still effects and transitions";
+        detail.rectTransform.anchoredPosition = new Vector2(-192, -448);
+        SetupToggle(toggle, toggle.transform.Find("Track").GetComponent<Image>(),
+            (RectTransform)toggle.transform.Find("Handle"),
+            state, VoyageMotion.Reduced, VoyageMotion.SetReduced);
     }
 
     public void OnBackClicked()

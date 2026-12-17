@@ -57,6 +57,11 @@ public sealed class LevelNodeUI : MonoBehaviour, ICanvasRaycastFilter
 
     public void RevealUnlock(Action lightPath)
     {
+        if (VoyageMotion.Reduced)
+        {
+            lightPath();
+            return;
+        }
         StartCoroutine(AnimateUnlock(lightPath));
     }
 

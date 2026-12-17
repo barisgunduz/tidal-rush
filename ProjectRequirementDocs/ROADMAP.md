@@ -2,7 +2,7 @@
 
 This is the active plan from stage 6 onward. [Backlog](BACKLOG.md) records what runs today. [PRD](PRD.md) describes the shipped-to-repository rules and [Voyage design](VOYAGE.md) defines the proposed changes. The [original review](codex-analysis.md) preserves the completed stages 1 through 5 and earlier ideas. The new numbering replaces its open checklist.
 
-**Stage 7 is playable.** [Evidence and remaining tests](BALANCE.md) distinguish scripted checks from human observations. Player feedback on Rush and the encounter is still needed before accepting the design. Physical touchscreen checks also remain open.
+**Stage 8 is playable.** See the [visual review](Stage8/README.md) for Editor captures, measured frame intervals and device limitations. [Evidence and remaining tests](BALANCE.md) distinguish scripted checks from human observations. Player feedback on Rush and the encounter is still needed before accepting the design. Physical touchscreen checks also remain open.
 
 ## Release choices
 
@@ -34,11 +34,11 @@ The first ten levels are a test slice. An upgrade must never shrink the current 
 
 ## Stage 8. Visual identity and interaction
 
-- [ ] 8.1 Review the board and HUD against SS2 and SS3. Improve card edges, contrast, spacing and touch feedback. Test timer digit stability before choosing a type treatment.
-- [ ] 8.2 Make turns, matches, mismatches, Rush and the last five seconds distinct without relying on color alone.
-- [ ] 8.3 Refine the menu, map, sailor portrait, logbook and reward previews using the existing palette and type.
-- [ ] 8.4 Animate results, records, route reveals, screen changes and subtle sea movement. Respect reduced motion. Keep controls usable during effects.
-- [ ] 8.5 Compare phone and tablet captures with earlier builds. Check safe areas, readability and frame pacing.
+- [x] 8.1 Review the board and HUD against SS2 and SS3. Improve card edges, contrast, spacing and touch feedback. Test timer digit stability before choosing a type treatment.
+- [x] 8.2 Make turns, matches, mismatches, Rush and the last five seconds distinct without relying on color alone.
+- [x] 8.3 Refine the menu, map, sailor portrait, logbook and reward previews using the existing palette and type.
+- [x] 8.4 Animate results, records, route reveals, screen changes and subtle sea movement. Respect reduced motion. Keep controls usable during effects.
+- [x] 8.5 Compare phone and tablet Game view captures with earlier builds. Check safe areas, readability and frame pacing.
 
 ## Stage 9. Sound and touch
 

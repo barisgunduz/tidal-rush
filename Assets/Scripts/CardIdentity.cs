@@ -28,206 +28,142 @@ public class CardIdentity : MonoBehaviour
     // flipped card's cream background - was off-white for the old dark card.
     private static readonly Color IconColor = HexColor("102640");
 
-    // BRAND.md motion rules: flip stays well under 0.5s with no bounce or
-    // elastic easing (plain linear), match confirmation stays under 200ms.
-    private const float FlipHalfDuration = 0.15f;
-    private const float MatchPulseDuration = 0.18f;
-    private const float MatchPulseScaleBump = 0.15f;
-
-    private static readonly Color MatchGlowColor = HexColor("4FD1C5");
-
-    private Transform front;
-    private Transform back;
-    private SpriteRenderer backRenderer;
-    private SpriteRenderer symbolRenderer;
-
-    private Vector3 baseScale;
-    private bool baseScaleCaptured;
-
-    private Coroutine flipRoutine;
-    private Coroutine pulseRoutine;
+    private static readonly Color Teal = HexColor("4FD1C5");
+    private static readonly Color Slate = HexColor("8B93A7");
+    private Transform art;
+    private GameObject front, back;
+    private SpriteRenderer symbol, edge;
+    private Transform shortStroke, longStroke;
+    private bool missed;
+    private bool reduced;
 
     private void Awake()
     {
-        front = transform.Find("Front");
-        back = transform.Find("Back");
-        backRenderer = back != null ? back.GetComponent<SpriteRenderer>() : null;
+        // Only artwork turns. The root collider stays full width during rapid taps.
+        reduced = VoyageMotion.Reduced;
+        front = transform.Find("Front").gameObject;
+        back = transform.Find("Back").gameObject;
+        art = new GameObject("Artwork").transform;
+        art.SetParent(transform, false);
+        front.transform.SetParent(art, false);
+        back.transform.SetParent(art, false);
+        symbol = back.transform.Find("Symbol").GetComponent<SpriteRenderer>();
+        symbol.transform.localScale *= 0.84f;
+        var pattern = front.transform.Find("Pattern").GetComponent<SpriteRenderer>();
+        pattern.color = new Color(Slate.r, Slate.g, Slate.b, 0.58f);
+        pattern.transform.localScale *= 0.78f;
 
-        Transform symbol = back != null ? back.Find("Symbol") : null;
-        symbolRenderer = symbol != null ? symbol.GetComponent<SpriteRenderer>() : null;
+        var face = front.GetComponent<SpriteRenderer>();
+        edge = Layer("Edge", face, -1);
+        edge.transform.localScale = Vector3.one * 1.035f;
+        float side = face.sprite.bounds.size.x;
+        shortStroke = Layer("Short stroke", face, 2).transform;
+        longStroke = Layer("Long stroke", face, 2).transform;
+        shortStroke.localScale = new Vector3(0.064f, 0.024f, 1);
+        longStroke.localScale = new Vector3(0.116f, 0.024f, 1);
+        shortStroke.localPosition = new Vector3(0.30f, 0.32f) * side;
+        longStroke.localPosition = new Vector3(0.36f, 0.34f) * side;
+        shortStroke.localRotation = Quaternion.Euler(0, 0, -45);
     }
 
-    // Assigns this card's (icon, rotation) identity and updates the visual
-    // symbol to match: the correct sprite, fixed icon color, and rotation.
+    private SpriteRenderer Layer(string label, SpriteRenderer face, int order)
+    {
+        var layer = new GameObject(label).AddComponent<SpriteRenderer>();
+        layer.transform.SetParent(art, false);
+        layer.sprite = face.sprite;
+        layer.sharedMaterial = face.sharedMaterial;
+        layer.sortingLayerID = face.sortingLayerID;
+        layer.sortingOrder = order;
+        layer.color = IconColor;
+        return layer;
+    }
+
     public void ApplyIcon(int iconIndex, int rotationDegrees)
     {
         IconIndex = iconIndex;
         RotationDegrees = rotationDegrees;
-
-        if (symbolRenderer == null)
-        {
-            return;
-        }
-
-        if (iconSprites != null && iconIndex >= 0 && iconIndex < iconSprites.Length && iconSprites[iconIndex] != null)
-        {
-            symbolRenderer.sprite = iconSprites[iconIndex];
-        }
-        symbolRenderer.color = IconColor;
-        symbolRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, rotationDegrees);
+        symbol.sprite = iconSprites[iconIndex];
+        symbol.color = IconColor;
+        symbol.transform.localRotation = Quaternion.Euler(0, 0, rotationDegrees);
     }
 
-    public void FlipFaceUp()
-    {
-        EnsureBaseScaleCaptured();
-        State = CardState.FaceUp;
-        BeginFlip(back, front);
-    }
-
-    public void FlipFaceDown()
-    {
-        EnsureBaseScaleCaptured();
-        State = CardState.FaceDown;
-        BeginFlip(front, back);
-    }
+    public void FlipFaceUp() => Turn(CardState.FaceUp);
+    public void FlipFaceDown() => Turn(CardState.FaceDown);
 
     public void SetMatched()
     {
-        EnsureBaseScaleCaptured();
         State = CardState.Matched;
-        PlayMatchPulse();
+        Mark(false);
+        if (!reduced) StartCoroutine(Confirm());
     }
 
-    private void EnsureBaseScaleCaptured()
+    public void ShowMiss() => Mark(true);
+
+    private void Mark(bool miss)
     {
-        if (!baseScaleCaptured)
-        {
-            baseScale = transform.localScale;
-            baseScaleCaptured = true;
-        }
+        missed = miss;
+        edge.color = miss ? HexColor("E8ECF4") : Teal;
+        longStroke.localRotation = Quaternion.Euler(0, 0, miss ? -45 : 45);
+        ShowMarks(back.activeSelf);
     }
 
-    private void BeginFlip(Transform toShow, Transform toHide)
+    private void ShowMarks(bool visible)
     {
-        bool alreadyInTargetState = toShow != null && toShow.gameObject.activeSelf
-            && (toHide == null || !toHide.gameObject.activeSelf);
-        if (alreadyInTargetState)
+        shortStroke.gameObject.SetActive(visible && State == CardState.Matched);
+        longStroke.gameObject.SetActive(visible && (missed || State == CardState.Matched));
+    }
+
+    private void Turn(CardState state)
+    {
+        StopAllCoroutines();
+        State = state;
+        missed = false;
+        ShowMarks(false);
+        bool reveal = state == CardState.FaceUp;
+        edge.color = reveal ? Teal : Color.Lerp(HexColor("263352"), Slate, 0.48f);
+        if (reduced || !isActiveAndEnabled || back.activeSelf == reveal)
         {
-            // Nothing to animate - avoids a spurious flip effect the moment a
-            // card spawns already in its default face-down state.
+            art.localScale = Vector3.one;
+            ShowSide(reveal);
             return;
         }
-
-        if (flipRoutine != null)
-        {
-            StopCoroutine(flipRoutine);
-            flipRoutine = null;
-        }
-        if (pulseRoutine != null)
-        {
-            StopCoroutine(pulseRoutine);
-            pulseRoutine = null;
-        }
-
-        if (!gameObject.activeInHierarchy)
-        {
-            // Can't run a coroutine yet - just snap to the target state.
-            if (toHide != null)
-            {
-                toHide.gameObject.SetActive(false);
-            }
-            if (toShow != null)
-            {
-                toShow.gameObject.SetActive(true);
-            }
-            return;
-        }
-
-        transform.localScale = baseScale;
-        flipRoutine = StartCoroutine(FlipRoutine(toShow, toHide));
+        StartCoroutine(Flip(reveal));
     }
 
-    private IEnumerator FlipRoutine(Transform toShow, Transform toHide)
+    private void ShowSide(bool reveal)
     {
-        float t = 0f;
-        while (t < FlipHalfDuration)
-        {
-            t += Time.deltaTime;
-            float ratio = Mathf.Clamp01(t / FlipHalfDuration);
-            float scaleX = Mathf.Lerp(baseScale.x, 0f, ratio);
-            transform.localScale = new Vector3(scaleX, baseScale.y, baseScale.z);
-            yield return null;
-        }
-        transform.localScale = new Vector3(0f, baseScale.y, baseScale.z);
-
-        if (toHide != null)
-        {
-            toHide.gameObject.SetActive(false);
-        }
-        if (toShow != null)
-        {
-            toShow.gameObject.SetActive(true);
-        }
-
-        t = 0f;
-        while (t < FlipHalfDuration)
-        {
-            t += Time.deltaTime;
-            float ratio = Mathf.Clamp01(t / FlipHalfDuration);
-            float scaleX = Mathf.Lerp(0f, baseScale.x, ratio);
-            transform.localScale = new Vector3(scaleX, baseScale.y, baseScale.z);
-            yield return null;
-        }
-        transform.localScale = baseScale;
-
-        flipRoutine = null;
+        front.SetActive(!reveal);
+        back.SetActive(reveal);
+        ShowMarks(reveal);
     }
 
-    private void PlayMatchPulse()
+    private IEnumerator Flip(bool reveal)
     {
-        if (pulseRoutine != null)
+        bool switched = false;
+        for (float t = 0; t < 0.24f; t += Time.deltaTime)
         {
-            StopCoroutine(pulseRoutine);
-            pulseRoutine = null;
-        }
-
-        if (!gameObject.activeInHierarchy)
-        {
-            return;
-        }
-
-        pulseRoutine = StartCoroutine(MatchPulseRoutine());
-    }
-
-    private IEnumerator MatchPulseRoutine()
-    {
-        Color originalColor = backRenderer != null ? backRenderer.color : default;
-
-        float t = 0f;
-        while (t < MatchPulseDuration)
-        {
-            t += Time.deltaTime;
-            float ratio = Mathf.Clamp01(t / MatchPulseDuration);
-            // Triangular envelope: ramps up to the peak at the midpoint, then
-            // back down - a single clean pulse, no bounce or oscillation.
-            float envelope = ratio < 0.5f ? (ratio / 0.5f) : (1f - (ratio - 0.5f) / 0.5f);
-
-            transform.localScale = baseScale * (1f + MatchPulseScaleBump * envelope);
-            if (backRenderer != null)
+            if (!switched && t >= 0.12f)
             {
-                backRenderer.color = Color.Lerp(originalColor, MatchGlowColor, envelope);
+                ShowSide(reveal);
+                switched = true;
             }
-
+            art.localScale = new Vector3(Mathf.Abs(Mathf.Cos(Mathf.PI * t / 0.24f)), 1, 1);
             yield return null;
         }
+        ShowSide(reveal);
+        art.localScale = Vector3.one;
+    }
 
-        transform.localScale = baseScale;
-        if (backRenderer != null)
+    private IEnumerator Confirm()
+    {
+        // Pulse the rim independently of an in-flight flip.
+        for (float t = 0; t < 0.18f; t += Time.deltaTime)
         {
-            backRenderer.color = originalColor;
+            float pulse = Mathf.Sin(Mathf.PI * t / 0.18f);
+            edge.transform.localScale = Vector3.one * (1.035f + 0.058f * pulse);
+            yield return null;
         }
-
-        pulseRoutine = null;
+        edge.transform.localScale = Vector3.one * 1.035f;
     }
 
     private static Color HexColor(string hex)

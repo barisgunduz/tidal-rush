@@ -8,6 +8,7 @@ public sealed class RushWave : MaskableGraphic
 {
     private float phase = 1f;
     private TextMeshProUGUI bonus;
+    private bool still;
 
     public void Play()
     {
@@ -21,6 +22,7 @@ public sealed class RushWave : MaskableGraphic
             bonus.raycastTarget = false;
             bonus.text = "+2s";
         }
+        still = VoyageMotion.Reduced;
         phase = 0;
         bonus.color = color;
         SetVerticesDirty();
@@ -30,7 +32,7 @@ public sealed class RushWave : MaskableGraphic
     {
         if (phase >= 1f) return;
         phase = Mathf.Min(1f, phase + Time.deltaTime / 0.85f);
-        bonus.rectTransform.anchoredPosition = new Vector2(335, phase * 34);
+        bonus.rectTransform.anchoredPosition = new Vector2(335, still ? 0 : phase * 34);
         bonus.alpha = Mathf.Clamp01(3f * (1f - phase));
         SetVerticesDirty();
     }
@@ -38,7 +40,7 @@ public sealed class RushWave : MaskableGraphic
     protected override void OnPopulateMesh(VertexHelper mesh)
     {
         mesh.Clear();
-        if (phase >= 1f) return;
+        if (phase >= 1f || still) return;
         Color tint = color;
         tint.a = 0.72f * (1f - phase);
         float width = GetComponentInParent<Canvas>().rootCanvas.GetComponent<RectTransform>().rect.width;

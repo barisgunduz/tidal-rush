@@ -22,7 +22,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 | Area | Implemented behavior |
 |---|---|
 | Board | The shared [LevelCatalog](../Assets/Resources/LevelCatalog.asset) references Level_01 through Level_15. Each round shuffles pairs. Grid sizing accounts for both width and height. |
-| Matching | Mouse and touch input reveal cards. A match requires the same icon and rotation. A flip takes 0.30 seconds and a match pulse takes 0.18 seconds. A mismatch waits 0.7 seconds before flipping back. |
+| Matching | Mouse and touch input reveal cards. A match requires the same icon and rotation. A flip takes 0.24 seconds and a match pulse takes 0.18 seconds. A mismatch waits 0.7 seconds before flipping back. |
 | Difficulty | The [level table](PRD.md#level-progression) lists all 15 boards. The first flip or hint starts the clock. The timer reaches 28 seconds on level 10 and rises to 95 seconds on level 15. Larger boards and rotations begin on level 11. |
 | HUD | The HUD shows level, time, moves and matches. The countdown turns orange and pulses in the last five seconds. |
 | Local saves | ProgressData stores the highest unlocked level and each level's best stars, fastest win, fewest moves and best partial match count in PlayerPrefs. Reset clears all records and restores level 1. Sound preferences are separate. |
@@ -30,7 +30,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 
 ## Session checkpoint
 
-Stages 6 and 7 are playable. The [balance report](BALANCE.md) covers the simulated baseline, paired Rush trials, virtual touches and Lighthouse Echo. Human observations and physical touchscreen checks remain open. See [roadmap](ROADMAP.md) items 6.1, 6.5, 7.2b and 7.4b.
+[Stage 8](Stage8/README.md) adds still effects, the illustrated logbook and a visual update across all four scenes. The [balance report](BALANCE.md) covers the simulated baseline, paired Rush trials, virtual touches and Lighthouse Echo. Human observations and physical touchscreen checks remain open. See [roadmap](ROADMAP.md) items 6.1, 6.5, 7.2b and 7.4b.
 
 CardBoard fits the camera and safe area without restarting the deal. SafeAreaLayout keeps controls inside the visible frame while backgrounds fill the screen. CardDeck keeps the compass, shell and treasure map upright. RoundRules owns star thresholds and hint allowances.
 
@@ -78,11 +78,11 @@ Device and cold restart checks remain open. Audio playback, streaks, encounters,
 | 13 | References ready | Seven visual references guide the menu, two board states, both results, settings and the map. |
 | 18 | Implemented | Face-up cards use cream backgrounds and navy icons. |
 | 19 | Implemented | The lighthouse background and wave logo are available under Assets/Art. |
-| 20 | Review later | MainMenu uses the two-tone title, anchor divider and three buttons. Revisit the visual balance after the map and gameplay review. |
-| 21 | Partially implemented | Card.prefab already has the compass pattern. GameplayHUD includes the stat captions, frames, dividers, pause and hint controls. Review SS2 and SS3 in stage 8.1. Document intentional differences. |
+| 20 | Implemented | Main menu shows the italic title, progress summary and shared controls. |
+| 21 | Implemented | See the [board comparison](Stage8/README.md) for the SS2 and SS3 review and layout choices. |
 | 22 | Implemented | The loss panel shows the level, pairs left, matches found, best matches and moves. Winning the final board shows the total star count and map and menu actions. |
 | 23 | Implemented | Settings uses the lighthouse background, audio panel and shared buttons. |
-| 24 | Decision pending | The countdown currently uses TextMeshPro with Manrope. Review digit stability and the digital numeral treatment in the mockups. |
+| 24 | Decided | Keep Manrope SemiBold with fixed digit spacing. The [visual review](Stage8/README.md) records the measurements. |
 
 ### Audio, repository and release
 

@@ -48,7 +48,7 @@ public sealed class LanternGraphic : MaskableGraphic
         }
         if (!Stamped) return;
         // Lighthouse silhouette inside the earned journal seal.
-        ink = slate;
+        ink = Lit ? slate : new Color32(139, 147, 167, 255);
         Bar(22, -29, 5);
         Bar(10, -24, 30);
         Bar(16, 6, 5);
@@ -58,7 +58,7 @@ public sealed class LanternGraphic : MaskableGraphic
         Bar(6, 26, 5);
         Bar(7, 14, 3, -23);
         Bar(7, 14, 3, 23);
-        ink = teal;
+        ink = Lit ? teal : slate;
         Bar(3, -24, 10);
     }
 }
