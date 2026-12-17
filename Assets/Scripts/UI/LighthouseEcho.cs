@@ -12,7 +12,6 @@ public sealed class LighthouseEcho : MonoBehaviour
     private static readonly Color32 Navy = new(15, 20, 32, 255);
     private readonly int[] pattern = new int[6];
     private readonly LanternGraphic[] lights = new LanternGraphic[3];
-    private readonly AudioClip[] notes = new AudioClip[3];
     private TMP_FontAsset headingFont, bodyFont;
     private TextMeshProUGUI heading, message, status, marker;
     private RawImage portrait;
@@ -21,7 +20,6 @@ public sealed class LighthouseEcho : MonoBehaviour
     private RectTransform page, panel, map;
     private ScrollRect scroll;
     private CanvasGroup mapGroup;
-    private AudioSource speaker;
     private Phase phase;
     private bool paused, slow;
     private float delay;
@@ -156,6 +154,7 @@ public sealed class LighthouseEcho : MonoBehaviour
     private void Open()
     {
         scroll.StopMovement();
+        VoyageAudio.SetEcho(true);
         mapGroup.interactable = false;
         page.gameObject.SetActive(true);
         VoyageMotion.Enter(this, page.gameObject);
@@ -168,7 +167,7 @@ public sealed class LighthouseEcho : MonoBehaviour
     private void Close()
     {
         phase = Phase.Closed;
-        if (speaker) speaker.Stop();
+        VoyageAudio.SetEcho(false);
         page.gameObject.SetActive(false);
         mapGroup.interactable = true;
         RefreshMarker();
@@ -177,7 +176,7 @@ public sealed class LighthouseEcho : MonoBehaviour
     private void TogglePause()
     {
         paused = !paused;
-        if (paused && speaker) speaker.Stop();
+        VoyageAudio.SetPaused(paused);
         Draw();
     }
 
@@ -263,6 +262,7 @@ public sealed class LighthouseEcho : MonoBehaviour
                 return;
             }
             ProgressData.RecordEcho(replays);
+            VoyageAudio.Play(Cue.Stamp);
             phase = Phase.Complete;
             StartCoroutine(VoyageMotion.Accent(lights[1].transform, 0));
         }
@@ -334,34 +334,8 @@ public sealed class LighthouseEcho : MonoBehaviour
         }
     }
 
-    private void Tone(int index)
+    private static void Tone(int index)
     {
-        if (!SoundSettings.IsSfxEnabled()) return;
-        if (!speaker)
-        {
-            speaker = gameObject.AddComponent<AudioSource>();
-            speaker.playOnAwake = false;
-        }
-        if (!notes[index])
-        {
-            const int rate = 24000;
-            float frequency = index == 0 ? 392 : index == 1 ? 494 : 587;
-            var samples = new float[rate / 4];
-            for (int i = 0; i < samples.Length; i++)
-            {
-                float t = (float)i / rate;
-                samples[i] = Mathf.Sin(2 * Mathf.PI * frequency * t) * Mathf.Min(1, t * 120)
-                    * Mathf.Exp(-20 * t) * 0.2f;
-            }
-            notes[index] = AudioClip.Create("Lantern", samples.Length, 1, rate, false);
-            notes[index].SetData(samples, 0);
-        }
-        speaker.PlayOneShot(notes[index]);
-    }
-
-    private void OnDestroy()
-    {
-        foreach (var note in notes)
-            if (note) Destroy(note);
+        VoyageAudio.Play((Cue)((int)Cue.Lantern1 + index));
     }
 }

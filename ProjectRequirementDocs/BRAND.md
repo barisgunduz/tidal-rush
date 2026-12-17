@@ -122,7 +122,9 @@ Dark navy background, a single bold symbol (compass or anchor), teal accent line
 - Match confirmation: brief teal glow or scale pulse, no more than 200ms
 - Timer urgency: at 5 seconds remaining, timer text shifts to orange and can pulse gently, no jarring flash or shake
 
-## Sound Direction (for later implementation)
+## Sound Direction
+
+See the [audio inventory](AUDIO.md) for the original arrangements, cue sources and mix behavior.
 - Card flip: short, soft click
 - Match: short positive chime, teal in feeling (not a full melody, a single clean tone)
 - Mismatch: neutral short tone, not punishing or negative in character

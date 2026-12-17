@@ -2,7 +2,7 @@
 
 This is the active plan from stage 6 onward. [Backlog](BACKLOG.md) records what runs today. [PRD](PRD.md) describes the shipped-to-repository rules and [Voyage design](VOYAGE.md) defines the proposed changes. The [original review](codex-analysis.md) preserves the completed stages 1 through 5 and earlier ideas. The new numbering replaces its open checklist.
 
-**Stage 8 is playable.** See the [visual review](Stage8/README.md) for Editor captures, measured frame intervals and device limitations. [Evidence and remaining tests](BALANCE.md) distinguish scripted checks from human observations. Player feedback on Rush and the encounter is still needed before accepting the design. Physical touchscreen checks also remain open.
+**Stage 9 is playable.** See the [audio inventory and checks](AUDIO.md) for source files and remaining hardware tests. See the [visual review](Stage8/README.md) for Editor captures, measured frame intervals and device limitations. [Evidence and remaining tests](BALANCE.md) distinguish scripted checks from human observations. Player feedback on Rush and the encounter is still needed before accepting the design. Physical touchscreen checks also remain open.
 
 ## Release choices
 
@@ -42,9 +42,9 @@ The first ten levels are a test slice. An upgrade must never shrink the current 
 
 ## Stage 9. Sound and touch
 
-- [ ] 9.1 Source and document rights for card, result, UI, route, Rush and encounter sounds.
-- [ ] 9.2 Wire SFX, music and optional haptics. Keep settings independent and persistent. Lower music during short cues.
-- [ ] 9.3 Finish every activity muted and without vibration. Test rapid taps, pause, app interruption and resume.
+- [x] 9.1 Source and document rights for card, result, UI, route, Rush and encounter sounds.
+- [x] 9.2 Wire SFX, music and optional haptics. Keep settings independent and persistent. Lower music during short cues.
+- [x] 9.3 Finish every activity muted and without vibration. Test rapid taps, pause, simulated app interruption and resume in Play Mode.
 
 ## Stage 10. Regions, encounters and replay
 

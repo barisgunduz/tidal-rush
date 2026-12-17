@@ -1,16 +1,21 @@
 using UnityEngine;
 
-// Central owner of the audio preferences, following the same
-// PlayerPrefs-backed static class pattern as ProgressData. Sfx and Music
-// are independent toggles (BACKLOG.md item 29): no audio clips exist yet
-// for either, GameManager's PlaySound hooks check IsSfxEnabled() before
-// doing anything so sound effects stay functionally wired ahead of real
-// audio, and IsMusicEnabled() is exposed the same way so a future music
-// system can check it without any further plumbing.
+// Independent of progress resets. Vibration is opt-in.
 public static class SoundSettings
 {
     private const string SfxEnabledKey = "TidalRush.SfxEnabled";
     private const string MusicEnabledKey = "TidalRush.MusicEnabled";
+    private const string HapticsKey = "TidalRush.HapticsEnabled";
+    public static bool HapticsEnabled => PlayerPrefs.GetInt(HapticsKey, 0) == 1;
+
+    public static void SetHapticsEnabled(bool enabled) => Save(HapticsKey, enabled);
+
+    private static void Save(string key, bool enabled)
+    {
+        PlayerPrefs.SetInt(key, enabled ? 1 : 0);
+        PlayerPrefs.Save();
+        VoyageAudio.Refresh();
+    }
 
     public static bool IsSfxEnabled()
     {
@@ -19,8 +24,7 @@ public static class SoundSettings
 
     public static void SetSfxEnabled(bool enabled)
     {
-        PlayerPrefs.SetInt(SfxEnabledKey, enabled ? 1 : 0);
-        PlayerPrefs.Save();
+        Save(SfxEnabledKey, enabled);
     }
 
     public static bool IsMusicEnabled()
@@ -30,7 +34,6 @@ public static class SoundSettings
 
     public static void SetMusicEnabled(bool enabled)
     {
-        PlayerPrefs.SetInt(MusicEnabledKey, enabled ? 1 : 0);
-        PlayerPrefs.Save();
+        Save(MusicEnabledKey, enabled);
     }
 }

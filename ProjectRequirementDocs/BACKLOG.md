@@ -50,7 +50,7 @@ For the human comparison use separate builds of baseline e323383 and the candida
 
 **6.1 exit criteria.** Cover levels 1, 5, 10, 11, 13 and 15. Separate human observations from simulations. Identify the first difficulty spike and propose two budgets to compare per board size. Record device and sample limitations. Follow [the roadmap](ROADMAP.md) for subsequent tasks.
 
-Device and cold restart checks remain open. Audio playback, streaks, encounters, the logbook, extra boards, rewards and monetization are pending.
+Device and cold restart checks remain open. See the [audio review](AUDIO.md) for stage 9. Further boards, encounters and collection features remain on the roadmap.
 
 ## Issue register
 
@@ -69,7 +69,7 @@ Device and cold restart checks remain open. Audio playback, streaks, encounters,
 | 26 | Verified in Play Mode | Levels 1 to 3 grant 3 hints, 4 to 6, 11 and 13 grant 2, and all others grant 1. A hint reveals a random face-down pair for 1.5 seconds without adding a move. At zero the button dims and disables. Pause preserves the reveal. Timeout cancels it. |
 | 27 | Implemented, balance pending | [Star scoring](PRD.md#stars-and-local-progress) uses time and move efficiency. The result shows this run's rating, next goal and personal records. ProgressData keeps the highest rating. |
 | 28 | Map implemented | [LevelMap](../Assets/Scenes/LevelMap.unity) follows [SS7](Screenshots/SS7%20-%20Level%20Map.png) with a live star total, scrollable route, node states and automatic focus. The main menu opens the map. Unlocked nodes start their boards. Both result panels offer a return to the map. |
-| 29 | Implemented | Settings and Pause share persistent SFX and music preferences. Audio playback is tracked under 8 and 16. |
+| 29 | Implemented | Settings and Pause share persistent SFX and music preferences. Settings also provides optional vibration. |
 
 ### Visual design
 
@@ -88,14 +88,14 @@ Device and cold restart checks remain open. Audio playback, streaks, encounters,
 
 | ID | Status | Scope |
 |---|---|---|
-| 8 | Open | Flip, match, mismatch and win hooks check the SFX setting but play no clips. Source and wire effects. Consider the Dustyroom and SwishSwoosh packs identified earlier. Review fail, button and unlock sounds later. |
+| 8 | Implemented | Card, UI, timer, Rush, result, unlock and signal cues share a bounded mix. See the [audio inventory](AUDIO.md). |
 | 9 | Complete | The [README](../README.md) covers setup, gameplay, saves, project structure and planned progression. |
 | 10 | Implemented | Unity ignore rules are present. Keep regenerated folders out of version control. |
 | 11 | Implemented | Git LFS is active for binary assets. |
 | 12 | Decision pending | Choose a license if the repository becomes public. |
 | 14 | Deferred | Prepare the bundle ID, app name, icon and splash before a real iOS build. Plan Mac or cloud build access, TestFlight and store preparation. |
 | 15 | Deferred | Revisit Game Center and cloud saves if cross-device progress becomes necessary. |
-| 16 | Deferred | Add music playback using the saved preference. Dynamic music remains optional. |
+| 16 | Implemented | Three looping themes crossfade between screens. Important cues lower the music temporarily. |
 | 17 | Deferred | Revisit the Medium article with before and after captures once the design settles. |
 
 ## Unity implementation notes

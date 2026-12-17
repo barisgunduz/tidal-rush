@@ -59,6 +59,7 @@ public sealed class LevelMapController : MonoBehaviour
 
         if (reveal)
         {
+            VoyageAudio.Play(Cue.Unlock);
             route.Bind(nodes, unlockedLevel - 1);
             var node = nodes[unlockedLevel - 1].GetComponent<LevelNodeUI>();
             node.RevealUnlock(() => route.Reveal(unlockedLevel));

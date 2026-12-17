@@ -61,7 +61,11 @@ public class SettingsController : MonoBehaviour
 
         SetupToggle(musicToggle, musicToggleTrack, musicToggleHandle, musicOnOffText,
             SoundSettings.IsMusicEnabled(), SoundSettings.SetMusicEnabled);
-        AddMotionSetting();
+        VoyageMotion.Enter(this, musicToggle.transform.parent.parent.gameObject);
+        AddPreference("ReduceMotion", -408, "REDUCE MOTION", "Use still effects and transitions",
+            VoyageMotion.Reduced, VoyageMotion.SetReduced);
+        AddPreference("Vibration", -552, "VIBRATION", "On supported phones",
+            SoundSettings.HapticsEnabled, SoundSettings.SetHapticsEnabled);
 
         if (resetProgressButton != null)
         {
@@ -97,27 +101,27 @@ public class SettingsController : MonoBehaviour
         HideQuitConfirm();
     }
 
-    private void AddMotionSetting()
+    private void AddPreference(string id, float y, string title, string description,
+        bool enabledAtStart, System.Action<bool> save)
     {
         var audio = musicToggle.transform.parent;
         var safeArea = audio.parent;
-        VoyageMotion.Enter(this, safeArea.gameObject);
         // Reuse the same toggle and type as the audio rows outside the audio panel.
         var toggle = Instantiate(musicToggle, safeArea);
-        toggle.name = "ReduceMotion";
+        toggle.name = id;
         toggle.onValueChanged = new Toggle.ToggleEvent();
-        ((RectTransform)toggle.transform).anchoredPosition = new Vector2(300, -408);
+        ((RectTransform)toggle.transform).anchoredPosition = new Vector2(300, y);
         var state = Instantiate(musicOnOffText, safeArea);
-        state.rectTransform.anchoredPosition = new Vector2(300, -458);
+        state.rectTransform.anchoredPosition = new Vector2(300, y - 50);
         var label = Instantiate(audio.Find("MusicLabel").GetComponent<TextMeshProUGUI>(), safeArea);
-        label.text = "REDUCE MOTION";
-        label.rectTransform.anchoredPosition = new Vector2(-192, -408);
+        label.text = title;
+        label.rectTransform.anchoredPosition = new Vector2(-192, y);
         var detail = Instantiate(audio.Find("MusicSubtext").GetComponent<TextMeshProUGUI>(), safeArea);
-        detail.text = "Use still effects and transitions";
-        detail.rectTransform.anchoredPosition = new Vector2(-192, -448);
+        detail.text = description;
+        detail.rectTransform.anchoredPosition = new Vector2(-192, y - 40);
         SetupToggle(toggle, toggle.transform.Find("Track").GetComponent<Image>(),
             (RectTransform)toggle.transform.Find("Handle"),
-            state, VoyageMotion.Reduced, VoyageMotion.SetReduced);
+            state, enabledAtStart, save);
     }
 
     public void OnBackClicked()

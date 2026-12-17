@@ -6,7 +6,7 @@ The project aims to deliver a polished iOS game and document a repeatable Unity 
 
 ## Reading this document
 
-The round rules, level table, save behavior and navigation below describe the stage 8 candidate build. The [active roadmap](ROADMAP.md) defines delivery order. The [voyage design](VOYAGE.md) defines the planned experience and experiment parameters.
+The round rules, level table, save behavior and navigation below describe the stage 9 candidate build. The [active roadmap](ROADMAP.md) defines delivery order. The [voyage design](VOYAGE.md) defines the planned experience and experiment parameters.
 
 ## Current round rules
 
@@ -21,7 +21,7 @@ Cards scale as one grid inside the camera viewport and device safe area. Resizin
 
 ## First buoy
 
-After level 3, Mira's lantern and LOGBOOK open Lighthouse Echo on the map. PLAY remains available. SAIL ON returns to the same map position. After one practice tap, repeat the growing pattern of three to six lanterns. Each lantern has a shape, number and optional tone. The SFX preference controls tones. Slow replay is available after a mistake or during recall. Pause preserves the current signal.
+After level 3, Mira's lantern and LOGBOOK open Lighthouse Echo on the map. PLAY remains available. SAIL ON returns to the same map position. After one practice tap, repeat the growing pattern of three to six lanterns. Each lantern has a shape, number and optional tone. The SFX preference controls tones. Music remains quieter during the encounter. Slow replay is available after a mistake or during recall. Pause preserves the current signal.
 
 Completing all four sequences earns the harbor stamp. The lowest replay count is stored in TidalRush.LighthouseEcho.BestReplays. Zero is perfect. An absent key means the stamp is unearned. Reset Progress clears the stamp. The encounter never changes stars or level unlocks.
 
@@ -59,7 +59,7 @@ Move limit = ceil(1.9 × pairs). Time target = floor(0.7 × level seconds). Both
 | Meets only the move target | 2 |
 | Above the move limit | 1 |
 
-The result panel shows this run's stars, elapsed time, moves, personal bests and next star target. [ProgressData](../Assets/Scripts/ProgressData.cs) saves the highest unlocked level and three independent records per level in PlayerPrefs. An unfinished level stores its highest match count on timeout. A previous win implies the full pair count, including on older saves. Reset Progress returns the player to level 1 and clears stars, times, move and match records while preserving audio preferences.
+The result panel shows this run's stars, elapsed time, moves, personal bests and next star target. [ProgressData](../Assets/Scripts/ProgressData.cs) saves the highest unlocked level and three independent records per level in PlayerPrefs. An unfinished level stores its highest match count on timeout. A previous win implies the full pair count, including on older saves. Reset Progress returns the player to level 1 and clears stars, times, move and match records while preserving audio, vibration and motion preferences.
 
 Each win can improve the star rating, completion time or move count independently. Each two-card attempt counts as one move, including mismatches and the final match. Hints add no moves. The first win on a level with no move record sets the baseline. Only a win with fewer moves replaces it.
 

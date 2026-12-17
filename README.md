@@ -31,7 +31,8 @@ Levels 1 through 10 use a 4 × 4 board. Level 11 introduces 180° rotations and 
 - Winning earns a star. Beat the move target for two and meet both the move and time targets for three. Results show your time, moves, bests and next goal. A newly unlocked level animates once on return to the map. Winning level 15 shows **GAME COMPLETE**, total stars out of 45 and a choice of **LEVEL MAP** or **MAIN MENU**.
 - When time runs out, review matches found, pairs left, best matches and moves. Choose **RETRY** to replay immediately or **LEVEL MAP** to return to the attempted level. **BACK TO MENU** exits directly to the main menu.
 - [ProgressData](Assets/Scripts/ProgressData.cs) stores the highest unlocked level in PlayerPrefs. Each level tracks best stars, fastest winning time and fewest moves in a win independently. Paused time is excluded. First-action records are stored separately from legacy times.
-- **Settings > Reset Progress** asks for confirmation before returning to level 1 and clearing stars, times, move and match records and the harbor stamp. Music and sound effect preferences are saved separately. Lighthouse Echo uses the SFX setting. Main board audio and music are pending.
+- **Settings > Reset Progress** asks for confirmation before returning to level 1 and clearing stars, times, move and match records and the harbor stamp.
+- **Settings** saves music, sound effects and optional vibration independently. Pause also controls music and effects. See the [soundtrack, source and test notes](ProjectRequirementDocs/AUDIO.md).
 
 ## Level map
 

@@ -283,6 +283,7 @@ public class GameManager : MonoBehaviour
         }
 
         isPaused = true;
+        VoyageAudio.SetPaused(true);
         // Card animations and the hint and mismatch waits all use scaled time.
         timeScaleBeforePause = Time.timeScale;
         Time.timeScale = 0f;
@@ -326,6 +327,7 @@ public class GameManager : MonoBehaviour
 
         Time.timeScale = timeScaleBeforePause;
         isPaused = false;
+        VoyageAudio.SetPaused(false);
     }
 
     private void OnDisable()
@@ -400,6 +402,7 @@ public class GameManager : MonoBehaviour
 
         StartClock();
         assistedPairs.Add((a.IconIndex, a.RotationDegrees));
+        VoyageAudio.Play(Cue.Hint);
         streak = 0;
         UpdateRush();
         a.FlipFaceUp();
@@ -544,7 +547,7 @@ public class GameManager : MonoBehaviour
 
         StartClock();
         card.FlipFaceUp();
-        PlayFlipSound();
+        VoyageAudio.Play(Cue.Flip);
         flippedCards.Add(card);
 
         if (flippedCards.Count < 2)
@@ -571,6 +574,7 @@ public class GameManager : MonoBehaviour
             a.SetMatched();
             b.SetMatched();
             matchCount++;
+            Cue feedback = Cue.Match;
             if (matchCount < pairCount && rushEnabled && bonuses < 2 &&
                 !assistedPairs.Contains((a.IconIndex, a.RotationDegrees)))
             {
@@ -583,11 +587,12 @@ public class GameManager : MonoBehaviour
                     UpdateTimerDisplay();
                     SetTimerUrgent(timeRemaining <= urgentThresholdSeconds);
                     rushWave.Play();
+                    feedback = Cue.Rush;
                 }
                 UpdateRush();
             }
             UpdateUI();
-            PlayMatchSound();
+            if (matchCount < pairCount) VoyageAudio.Play(feedback);
         }
         else
         {
@@ -596,7 +601,7 @@ public class GameManager : MonoBehaviour
             UpdateUI();
             streak = 0;
             UpdateRush();
-            PlayMismatchSound();
+            VoyageAudio.Play(Cue.Miss);
             yield return new WaitForSeconds(mismatchFlipBackDelay);
             a.FlipFaceDown();
             b.FlipFaceDown();
@@ -699,8 +704,10 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        UpdateTimerDisplay();
+        if (timeRemaining <= urgentThresholdSeconds && displayedSeconds != Mathf.CeilToInt(timeRemaining))
+            VoyageAudio.Play(Cue.Tick);
         SetTimerUrgent(timeRemaining <= urgentThresholdSeconds);
+        UpdateTimerDisplay();
 
         if (timerUrgent && !reducedMotion && timerText != null)
         {
@@ -777,7 +784,7 @@ public class GameManager : MonoBehaviour
         ProgressData.SetBestMovesIfLower(currentLevel, moveCount);
         ShowRecords(previousTime, previousMoves, moveTarget, timeTarget);
 
-        PlayLevelCompleteSound();
+        VoyageAudio.Play(Cue.Win);
         ShowLevelComplete();
     }
 
@@ -815,6 +822,7 @@ public class GameManager : MonoBehaviour
         roundEnded = true;
         // Cancel pending hint and mismatch waits before they can update the failed round.
         StopAllCoroutines();
+        VoyageAudio.Play(Cue.Loss);
         ShowLevelFailed();
     }
 
@@ -1006,40 +1014,4 @@ public class GameManager : MonoBehaviour
         UpdateUI();
     }
 
-    // Audio hooks: no clips wired up yet, these are placeholders so sound
-    // can be dropped in later without touching gameplay code again. See
-    // BRAND.md's Sound Direction section for the intended feel of each one.
-    // Each checks the player's Sfx toggle specifically (not Music) so it
-    // stays functionally wired even with no audible difference yet.
-    private void PlayFlipSound()
-    {
-        if (!SoundSettings.IsSfxEnabled())
-        {
-            return;
-        }
-    }
-
-    private void PlayMatchSound()
-    {
-        if (!SoundSettings.IsSfxEnabled())
-        {
-            return;
-        }
-    }
-
-    private void PlayMismatchSound()
-    {
-        if (!SoundSettings.IsSfxEnabled())
-        {
-            return;
-        }
-    }
-
-    private void PlayLevelCompleteSound()
-    {
-        if (!SoundSettings.IsSfxEnabled())
-        {
-            return;
-        }
-    }
 }
