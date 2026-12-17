@@ -1,4 +1,30 @@
-# Stage 6 balance report
+# Balance report for stages 6 and 7
+
+## Stage 7 paired trials
+
+Run `node Tools/round-balance.cjs`. The last two columns give the win percentage with Rush and mean bonus seconds across all attempts. Each of 45,000 simulated deals uses identical discoveries and input times for both clocks. No hints are used. A pair at or after expiry cannot earn time. The model treats player behavior as fixed and cannot measure distraction or enjoyment.
+
+| Slow profile | Without Rush | With Rush | Mean seconds added |
+|---|---|---|---|
+| Level 10 | 97.1% | 99.4% | 2.35 |
+| Level 14 | 49.1% | 58.4% | 2.52 |
+| Level 15 | 41.9% | 50.9% | 2.35 |
+
+Keep the base clocks unchanged while testing. Rush helped the slow profile most on larger boards. Even with bonuses, about half of its level 15 attempts expired.
+
+### Editor checks
+
+Standalone Play Mode at 941 x 1672. A scripted run with known pairs cleared levels 1 through 10 and returned to the map after each win. The buoy appeared on the first return after level 3. This verifies progression only.
+
+- Verified duplicate taps, pause, mismatch, hints, assisted matches, the two-bonus limit and retry reset. A third streak on level 15 left the clock at 99 seconds. A level 10 bonus changed 00:05 to 00:07 and cleared urgency. Timeout rejected a late pair. A final pair at two charges won immediately without adding time. Disabling Rush before the first flip kept the base clock after six matches.
+- Pointer raycasts covered opening Mira, leaving, reopening from LOGBOOK, practice, pause, resume, slow replay, wrong input and all four signal lengths. A scripted observer read the displayed lantern numbers. The stamp survived a map reload. A worse replay count preserved the record and a perfect count replaced it. Reset cleared it. Restored and checked all 62 progress fields touched by these tests.
+- Compared Game view captures against SS3 and SS7. The new meter uses the start prompt area. The lantern sits beside stop 3. No dedicated Echo mockup exists.
+
+### Player review still needed
+
+Use test saves and alternate the order of Rush enabled and disabled sessions. Set Rush Enabled on GameManager before starting the round. Observe the first ten boards without explaining the bonus or pointing out Mira. Record the first noticed bonus, the player's explanation, voluntary skips and returns, replay counts and where play stops. Ask what they remember, where they got stuck, what they enjoyed and what they would replay. Review these notes before expanding the route.
+
+## Stage 6 baseline
 
 **Decision.** Keep the [candidate budgets](PRD.md#level-progression) for touch playtests. The first major difficulty spike in the original simulation occurs around levels 7 and 8. Level 10 remains the short sprint. Levels 11 and 13 have breathing room for a new rotation, a pre-clock explanation and one extra hint. Larger boards have longer budgets. Results below are synthetic. No player completion rate has been measured.
 

@@ -6,7 +6,7 @@ The project aims to deliver a polished iOS game and document a repeatable Unity 
 
 ## Reading this document
 
-The round rules, level table, save behavior and navigation below describe the stage 6 candidate build. The [active roadmap](ROADMAP.md) defines delivery order. The [voyage design](VOYAGE.md) defines the planned experience and experiment parameters. Update current behavior only after implementation and verification.
+The round rules, level table, save behavior and navigation below describe the stage 7 candidate build. The [active roadmap](ROADMAP.md) defines delivery order. The [voyage design](VOYAGE.md) defines the planned experience and experiment parameters.
 
 ## Current round rules
 
@@ -17,6 +17,13 @@ Cards scale as one grid inside the camera viewport and device safe area. Resizin
 3. A hint reveals a random face-down pair for 1.5 seconds without adding a move. The timer keeps running. Retry restores the level's full hint allowance.
 4. Pause freezes the countdown, card animations, hint duration and mismatch delay. It blocks card selection. Suspending an active round opens Pause. Resume continues from the same point. The countdown turns orange and pulses during the final five seconds.
 5. Match all pairs before time runs out to win. A timeout ends the round without unlocking another level.
+6. Rush adds two seconds for three consecutive unassisted matches, up to twice per round. The final pair wins immediately. Misses and hints clear partial charge. Previously hinted pairs earn no charge. Pause preserves charge and retry clears it. Stars and best times use elapsed play time regardless of bonuses.
+
+## First buoy
+
+After level 3, Mira's lantern and LOGBOOK open Lighthouse Echo on the map. PLAY remains available. SAIL ON returns to the same map position. After one practice tap, repeat the growing pattern of three to six lanterns. Each lantern has a shape, number and optional tone. The SFX preference controls tones. Slow replay is available after a mistake or during recall. Pause preserves the current signal.
+
+Completing all four sequences earns the harbor stamp. The lowest replay count is stored in TidalRush.LighthouseEcho.BestReplays. Zero is perfect. An absent key means the stamp is unearned. Reset Progress clears the stamp. The encounter never changes stars or level unlocks.
 
 ## Level progression
 

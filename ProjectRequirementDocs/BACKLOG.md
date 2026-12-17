@@ -30,7 +30,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 
 ## Session checkpoint
 
-Stage 6 implementation and Editor checks are complete. [Balance report](BALANCE.md) covers the simulated baseline, 45,000 deals and virtual touches. Actual player observations and physical touchscreen testing remain open for 6.1 and 6.5. No stage 7 work has started.
+Stages 6 and 7 are playable. The [balance report](BALANCE.md) covers the simulated baseline, paired Rush trials, virtual touches and Lighthouse Echo. Human observations and physical touchscreen checks remain open. See [roadmap](ROADMAP.md) items 6.1, 6.5, 7.2b and 7.4b.
 
 CardBoard fits the camera and safe area without restarting the deal. SafeAreaLayout keeps controls inside the visible frame while backgrounds fill the screen. CardDeck keeps the compass, shell and treasure map upright. RoundRules owns star thresholds and hint allowances.
 

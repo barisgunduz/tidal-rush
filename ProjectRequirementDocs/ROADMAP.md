@@ -2,7 +2,7 @@
 
 This is the active plan from stage 6 onward. [Backlog](BACKLOG.md) records what runs today. [PRD](PRD.md) describes the shipped-to-repository rules and [Voyage design](VOYAGE.md) defines the proposed changes. The [original review](codex-analysis.md) preserves the completed stages 1 through 5 and earlier ideas. The new numbering replaces its open checklist.
 
-**Stage 6 candidate is playable.** [Evidence and remaining tests](BALANCE.md) distinguish scripted checks from human observations. Complete the human baseline comparison and real touchscreen passes before approving the balance. Stage 7 is next in development order.
+**Stage 7 is playable.** [Evidence and remaining tests](BALANCE.md) distinguish scripted checks from human observations. Player feedback on Rush and the encounter is still needed before accepting the design. Physical touchscreen checks also remain open.
 
 ## Release choices
 
@@ -25,10 +25,12 @@ The first ten levels are a test slice. An upgrade must never shrink the current 
 
 ## Stage 7. Tidal Rush and a first surprise
 
-- [ ] 7.1 Prototype the three-match streak, two-second bonus and cap. Track actual elapsed time separately.
-- [ ] 7.2 Compare the same layouts with and without Rush. Check pause, final pair, timeout and hints. Keep it only if players can explain and enjoy it.
-- [ ] 7.3 Prototype Mira's first buoy story and Lighthouse Echo after level 3. Include skip, reopen and a logbook stamp.
-- [ ] 7.4 Playtest the first ten levels with the encounter enabled. Ask what players remember, where they got stuck and what they would play again. Revise before expanding.
+- [x] 7.1 Prototype the three-match streak, two-second bonus and cap. Track actual elapsed time separately.
+- [x] 7.2a Compare the same simulated deals with and without Rush. Check pause, final pair, timeout and hints.
+- [ ] 7.2b Have players explain the bonus and describe whether they enjoyed it. Decide whether to keep it.
+- [x] 7.3 Prototype Mira's first buoy story and Lighthouse Echo after level 3. Include skip, reopen and a logbook stamp.
+- [x] 7.4a Run through the first ten boards with the encounter enabled in Play Mode.
+- [ ] 7.4b Observe players on the first ten levels. Ask what they remember, where they got stuck and what they would play again. Revise before expanding.
 
 ## Stage 8. Visual identity and interaction
 

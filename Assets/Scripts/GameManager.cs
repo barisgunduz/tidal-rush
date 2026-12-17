@@ -30,6 +30,11 @@ public class GameManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI timerText;
     [SerializeField] private TextMeshProUGUI levelText;
     [SerializeField] private TextMeshProUGUI startPrompt;
+    [SerializeField] private bool rushEnabled = true;
+    private readonly HashSet<(int, int)> assistedPairs = new();
+    private int streak;
+    private int bonuses;
+    private RushWave rushWave;
 
     [Header("Win/Fail UI")]
     [SerializeField] private GameObject levelCompletePanel;
@@ -391,6 +396,9 @@ public class GameManager : MonoBehaviour
         }
 
         StartClock();
+        assistedPairs.Add((a.IconIndex, a.RotationDegrees));
+        streak = 0;
+        UpdateRush();
         a.FlipFaceUp();
         b.FlipFaceUp();
 
@@ -560,12 +568,29 @@ public class GameManager : MonoBehaviour
             a.SetMatched();
             b.SetMatched();
             matchCount++;
+            if (matchCount < pairCount && rushEnabled && bonuses < 2 &&
+                !assistedPairs.Contains((a.IconIndex, a.RotationDegrees)))
+            {
+                streak++;
+                if (streak == 3)
+                {
+                    streak = 0;
+                    bonuses++;
+                    timeRemaining += 2f;
+                    UpdateTimerDisplay();
+                    SetTimerUrgent(timeRemaining <= urgentThresholdSeconds);
+                    rushWave.Play();
+                }
+                UpdateRush();
+            }
             UpdateUI();
             PlayMatchSound();
         }
         else
         {
             UpdateUI();
+            streak = 0;
+            UpdateRush();
             PlayMismatchSound();
             yield return new WaitForSeconds(mismatchFlipBackDelay);
             a.FlipFaceDown();
@@ -628,7 +653,23 @@ public class GameManager : MonoBehaviour
         if (timerRunning) return;
         firstActionFrame = Time.frameCount;
         timerRunning = true;
-        startPrompt.gameObject.SetActive(false);
+        startPrompt.gameObject.SetActive(rushEnabled);
+        if (rushEnabled)
+        {
+            rushWave = new GameObject("RushWave", typeof(RectTransform), typeof(RushWave)).GetComponent<RushWave>();
+            rushWave.rectTransform.SetParent(startPrompt.transform, false);
+            rushWave.raycastTarget = false;
+            rushWave.color = NormalTimerColor;
+            UpdateRush();
+        }
+    }
+
+    private void UpdateRush()
+    {
+        if (!rushEnabled) return;
+        startPrompt.color = NormalTimerColor;
+        startPrompt.text = bonuses == 2 ? "RUSH   +4s   MAX" :
+            $"RUSH   {streak} / 3    Three pairs in a row for +2s";
     }
 
     private void TickTimer()

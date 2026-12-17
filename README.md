@@ -4,7 +4,7 @@ Tidal Rush is a portrait memory game for mobile. Find every pair before time run
 
 ## Direction
 
-The description below covers the current 15-level build. The [active roadmap](ProjectRequirementDocs/ROADMAP.md) tracks [stage 6 balance tests](ProjectRequirementDocs/BALANCE.md) and the remaining device checks. The [voyage design](ProjectRequirementDocs/VOYAGE.md) proposes three regions, a streak bonus, short signal and navigation games, a sailor's logbook and earned card backs. These features are planned.
+The current 15-level build includes the Rush prototype and Mira's first logbook entry. Match three clean pairs in a row to earn two seconds, up to twice per round. After level 3, tap Mira's lantern or **LOGBOOK** to try Lighthouse Echo. Repeat the signals to earn a harbor stamp or choose **SAIL ON** to return to the map. The [roadmap](ProjectRequirementDocs/ROADMAP.md) tracks [balance tests](ProjectRequirementDocs/BALANCE.md) and remaining player and device checks.
 
 The launch plan keeps the whole voyage free and offline. A later optional collection of visual themes would fund new content without changing the odds, time budget or access to the ending.
 
@@ -29,7 +29,7 @@ Levels 1 through 10 use a 4 × 4 board. Level 11 introduces 180° rotations and 
 - Winning earns a star. Beat the move target for two and meet both the move and time targets for three. Results show your time, moves, bests and next goal. A newly unlocked level animates once on return to the map. Winning level 15 shows **GAME COMPLETE**, total stars out of 45 and a choice of **LEVEL MAP** or **MAIN MENU**.
 - When time runs out, review matches found, pairs left, best matches and moves. Choose **RETRY** to replay immediately or **LEVEL MAP** to return to the attempted level. **BACK TO MENU** exits directly to the main menu.
 - [ProgressData](Assets/Scripts/ProgressData.cs) stores the highest unlocked level in PlayerPrefs. Each level tracks best stars, fastest winning time and fewest moves in a win independently. Paused time is excluded. First-action records are stored separately from legacy times.
-- **Settings > Reset Progress** asks for confirmation before returning to level 1 and clearing stars, times, move and match records. Music and sound effect preferences are saved separately. Audio playback is still pending.
+- **Settings > Reset Progress** asks for confirmation before returning to level 1 and clearing stars, times, move and match records and the harbor stamp. Music and sound effect preferences are saved separately. Lighthouse Echo uses the SFX setting. Main board audio and music are pending.
 
 ## Level map
 

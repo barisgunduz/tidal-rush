@@ -42,6 +42,17 @@ public static class ProgressData
     private const string BestTimeSecondsKeyPrefix = "TidalRush.BestTimeSeconds.v2.";
     private const string BestMovesKeyPrefix = "TidalRush.BestMoves.";
     private const string BestMatchesKeyPrefix = "TidalRush.BestMatches.";
+    private const string EchoBestKey = "TidalRush.LighthouseEcho.BestReplays";
+
+    // A perfect run uses zero replays. Missing records have no stamp yet.
+    public static int EchoBest => PlayerPrefs.GetInt(EchoBestKey, -1);
+
+    public static void RecordEcho(int replays)
+    {
+        if (replays < 0 || (EchoBest >= 0 && EchoBest <= replays)) return;
+        PlayerPrefs.SetInt(EchoBestKey, replays);
+        PlayerPrefs.Save();
+    }
 
     public static ProgressSummary GetSummary()
     {
@@ -150,6 +161,7 @@ public static class ProgressData
         LevelSelection.Clear();
         int levelCount = LevelCatalog.Instance.Count;
         PlayerPrefs.SetInt(UnlockedLevelKey, 1);
+        PlayerPrefs.DeleteKey(EchoBestKey);
 
         for (int level = 1; level <= levelCount; level++)
         {

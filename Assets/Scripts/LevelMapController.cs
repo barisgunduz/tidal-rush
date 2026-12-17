@@ -16,6 +16,7 @@ public sealed class LevelMapController : MonoBehaviour
     [SerializeField] private Button settingsButton;
     [SerializeField] private RectTransform mapContent;
     [SerializeField] private LevelNodeUI levelNodePrefab;
+    [SerializeField] private TMP_FontAsset journalFont;
 
     private Rect lastSafeArea;
     private Vector2Int lastScreenSize;
@@ -43,6 +44,11 @@ public sealed class LevelMapController : MonoBehaviour
 
         bool showMarker = retry.HasValue || ProgressData.GetBestStars(unlockedLevel) == 0;
         LevelRouteGraphic route = CreateLevelNodes(progress.LevelCount, unlockedLevel, showMarker);
+        if (unlockedLevel > 3)
+        {
+            gameObject.AddComponent<LighthouseEcho>().Bind(safeArea, nodes[2], playButton,
+                backButton, journalFont, mapScroll);
+        }
         FocusLevel(selectedLevel);
         if (scrollPosition.HasValue)
             mapScroll.verticalNormalizedPosition = scrollPosition.Value;

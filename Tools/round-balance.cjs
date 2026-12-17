@@ -64,7 +64,23 @@ function report(runs, limit, delay, pairs) {
     return [avg(found), avg(moves), avg(waits), wins ? (left / wins).toFixed(1) : '-', avg(100 * wins)];
 }
 
-console.log('level profile pairs oldFound oldMoves oldMisses oldWinLeft oldWin% A B A% B% current currentWin% threeStar%');
+// Reuse each exact sequence of discoveries and input times for both clocks.
+function rushTrial(log, limit, pairs) {
+    let found = 0, streak = 0, bonus = 0;
+    for (const move of log) {
+        if (move.elapsed >= limit + bonus) break;
+        streak = move.found > found ? streak + 1 : 0;
+        found = move.found;
+        if (found === pairs) break;
+        if (streak === 3 && bonus < 4) {
+            bonus += 2;
+            streak = 0;
+        }
+    }
+    return {won:found === pairs, bonus};
+}
+
+console.log('level profile pairs oldFound oldMoves oldMisses oldWinLeft oldWin% A B A% B% current currentWin% threeStar% rushWin% bonusSeconds');
 for (let level = 1; level <= old.length; level++) {
     const path = 'Assets/ScriptableObjects/Level_' + String(level).padStart(2, '0') + '.asset';
     const asset = fs.readFileSync(path, 'utf8');
@@ -77,7 +93,11 @@ for (let level = 1; level <= old.length; level++) {
         const rate = limit => report(runs, limit, 0, pairs).at(-1);
         const mastery = runs.filter(log => log.length <= Math.ceil(pairs * 1.9)
             && log.at(-1).elapsed <= Math.floor(current * 0.7)).length;
+        const rush = runs.map(log => rushTrial(log, current, pairs));
+        const rushRate = 100 * rush.filter(r => r.won).length / trials;
+        assert(rushRate >= Number(rate(current)));
         console.log(level, profile, pairs, ...report(runs, old[level - 1], delay, pairs),
-            a, b, rate(a), rate(b), current, rate(current), (100 * mastery / trials).toFixed(1));
+            a, b, rate(a), rate(b), current, rate(current), (100 * mastery / trials).toFixed(1),
+            rushRate.toFixed(1), (rush.reduce((sum, r) => sum + r.bonus, 0) / trials).toFixed(2));
     }
 }
