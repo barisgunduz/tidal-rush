@@ -45,7 +45,11 @@ Use TextMeshProUGUI with the existing [Manrope SDF assets](../Assets/Fonts/Manro
 | Body copy and supporting text | `Manrope-Regular SDF` |
 | Gameplay countdown | `Manrope-SemiBold SDF` |
 
-Use Manrope SemiBold with 0.66 em fixed spacing for the gameplay clock. The [stage 8 review](Stage8/README.md) records digit measurements and visual comparisons. The shared buttons retain their original dimensions.
+Use Manrope SemiBold at 68 units with 0.66 em fixed spacing for the gameplay clock. See the [gameplay comparisons](Stage12/Gameplay/README.md) and [earlier digit measurements](Stage8/README.md). Use 26 for gameplay captions, audio descriptions and toggle states, 27 for result captions and 32 for the live status line. Keep labels clear of the urgency marks and the Rush bonus.
+
+Keep the paired time bars centered on the anchor. They follow the clock color and retreat towards the center. Practice keeps a static divider. Use a check for matched pairs and a cross for misses. Preserve the aspect ratio of the symbols at every rotation.
+
+Use deep navy (#0F1420) for labels and icons over bright teal and orange fills. Keep off-white on slate. Shared button labels use 38 units with a 376 by 56 text area for longer actions. The button dimensions and hit areas stay unchanged.
 
 ## Iconography and Symbol Set
 Default card symbol set follows a light nautical theme:
@@ -76,12 +80,13 @@ Spacing scale (base unit 8px at reference scale, use these tokens instead of arb
 Buttons (established and validated on Main Menu, reused via the ButtonPrimaryTeal and ButtonSecondarySlate prefabs for every screen, never rebuilt from scratch):
 - Standalone menu buttons (no panel directly above them, for example Main Menu's Play/Settings/Quit): width 630px (67 percent of canvas width), horizontal margin 155px each side
 - Panel-adjacent buttons (buttons that sit directly beneath a bordered content panel, for example Settings' Back to Menu/Reset Progress/Quit beneath the AUDIO panel, or Level Complete's Continue and Level Failed's Retry/Back to Menu beneath their stat boxes): width 828px, matching the panel above them exactly, same 56px margin as the panel, so button and panel edges align
-- Height: 115px, corner radius: 24px, in both cases
+- Both sizes use a height of 115px and a corner radius of 24px. Bake the [630 and 828 variants](Stage12/Controls/README.md) separately with [the control renderer](../Tools/render-controls.cjs). Use Simple images at their authored size. Glow adds 28 units per side and shadow adds 12.
 - Vertical gap between stacked buttons: S (16px)
 - Icon and label positions inside the button scale proportionally with button width, not as fixed pixel offsets, so the wider panel-adjacent buttons do not look off-center compared to the narrower standalone ones
 
 Bordered content panels (for example the Settings AUDIO panel, or any future stat box or grouped content panel):
 - Width: 828px (88 percent of canvas width), horizontal margin from screen edge: 56px each side
+- Use 828 × 350 art for the audio panel and 828 × 273 art for results. The corner radius is 24 units and the outline is two units wide.
 - Internal padding: L (32px) on all four sides, top, bottom, left, and right equally
 - Section header (for example "AUDIO") sits at the top-left of the internal padding area, immediately at the top padding boundary, not with extra empty space above it
 - Gap between a section header and the divider line beneath it: S (16px)
@@ -96,7 +101,8 @@ Start with these layout values and shared prefabs. Adjust composition for safe a
 
 ## Background and Logo Assets
 Two illustration assets were produced externally (via AI design tools) and approved as the visual direction, both live under Assets/Art:
-- Assets/Art/Backgrounds/bg_lighthouse_scene.png: a full screen nautical night scene (lighthouse on a cliff, dark navy sea and sky, moonlit water) used as the background on the Main Menu, Level Complete, and Level Failed screens
+- Main Menu uses `Assets/Art/Backgrounds/bg_menu_harbor.png`. Keep the lens at 808, 483 pixels from the upper left of the 941 × 1672 painting. MenuHarbor draws the beam and reflections separately and keeps the lens in frame during cropping. Reduced motion holds the light, water and logo still.
+- Level Complete and Level Failed retain `Assets/Art/Backgrounds/bg_lighthouse_scene.png` with its painted beam.
 - Assets/Art/Logos/logo_wave.png: a standalone stylized teal wave mark, transparent background, used as a logo graphic above the "Tidal Rush" title on the Main Menu
 
 Both assets are approved for these screens. Settings also uses the lighthouse background with a dark overlay.

@@ -54,7 +54,7 @@ public sealed partial class VoyageBook
             Picture(icon,art.Card,backs[id].Paper,120);
             Picture(icon,art.Emblem(id),backs[id].Ink,73);
             Label(tile,ProgressData.EquippedBack == id ? "IN USE" :
-                ProgressData.OwnsBack(id) ? "OPEN" : backs[id].Stars + " stars",-67,25,159);
+                ProgressData.OwnsBack(id) ? "OPEN" : backs[id].Stars + " stars",-67,28,159);
             Tap(tile,() => { preview = id; Backs(); });
         }
         if (owned && !active)
@@ -77,8 +77,8 @@ public sealed partial class VoyageBook
             seal.GetComponentInChildren<TMPro.TextMeshProUGUI>().gameObject.SetActive(false);
             seal.SetVerticesDirty();
             var caption = Rect(panel,"Port"+port,276,80,x,y-98);
-            Label(caption,VoyageRoute.Regions[i%3],8,27,276);
-            Label(caption,(earned ? "Earned at " : "Clear stop ")+port,-29,26,276).color = earned ? Teal : White;
+            Label(caption,VoyageRoute.Regions[i%3],8,30,276);
+            Label(caption,(earned ? "Earned at " : "Clear stop ")+port,-31,28,276).color = earned ? Teal : White;
         }
         Label(panel,ProgressData.EchoBest >= 0 ? $"Echo stamp    /    {ProgressData.EchoBest} replays" :
             "Complete Lighthouse Echo for the lamp",-286,29);

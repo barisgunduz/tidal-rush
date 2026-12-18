@@ -214,6 +214,10 @@ PrefabInstance:
       propertyPath: m_text
       value: QUIT
       objectReference: {fileID: 0}
+    - target: {fileID: 2644869888187472009, guid: 965502d6579081d479e560550a8c7681, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 9a95f0d68f3086e4397447712b1e97f1, type: 3}
     - target: {fileID: 4048395066128534836, guid: 965502d6579081d479e560550a8c7681, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -314,10 +318,18 @@ PrefabInstance:
       propertyPath: m_Text
       value: QUIT
       objectReference: {fileID: 0}
+    - target: {fileID: 8899621573563619629, guid: 965502d6579081d479e560550a8c7681, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: cc3717a1751cb304d80f50185b14c754, type: 3}
     - target: {fileID: 8976198269780233935, guid: 965502d6579081d479e560550a8c7681, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 52.57143
       objectReference: {fileID: 0}
+    - target: {fileID: 9077102000284157382, guid: 965502d6579081d479e560550a8c7681, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: bf20aa3cbc026674b9cad30acb0e2b8a, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -991,7 +1003,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 690}
-  m_SizeDelta: {x: 900, y: 110}
+  m_SizeDelta: {x: 900, y: 122}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &220344938
 CanvasRenderer:
@@ -1128,7 +1140,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -94, y: 1}
-  m_SizeDelta: {x: 380, y: 32}
+  m_SizeDelta: {x: 380, y: 36}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &240299653
 CanvasRenderer:
@@ -1185,8 +1197,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 20
-  m_fontSizeBase: 20
+  m_fontSize: 26
+  m_fontSizeBase: 26
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1340,7 +1352,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 15}
-  m_SizeDelta: {x: 500, y: 40}
+  m_SizeDelta: {x: 640, y: 42}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &273800213
 CanvasRenderer:
@@ -1397,8 +1409,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 20
-  m_fontSizeBase: 20
+  m_fontSize: 26
+  m_fontSizeBase: 26
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 0
@@ -1689,7 +1701,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -94, y: -73}
-  m_SizeDelta: {x: 380, y: 40}
+  m_SizeDelta: {x: 380, y: 42}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &503210240
 CanvasRenderer:
@@ -1746,8 +1758,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 26
-  m_fontSizeBase: 26
+  m_fontSize: 30
+  m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1811,6 +1823,10 @@ PrefabInstance:
       propertyPath: m_text
       value: BACK TO MENU
       objectReference: {fileID: 0}
+    - target: {fileID: 2644869888187472009, guid: 965502d6579081d479e560550a8c7681, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 9a95f0d68f3086e4397447712b1e97f1, type: 3}
     - target: {fileID: 4048395066128534836, guid: 965502d6579081d479e560550a8c7681, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -1911,10 +1927,18 @@ PrefabInstance:
       propertyPath: m_Text
       value: BACK TO MENU
       objectReference: {fileID: 0}
+    - target: {fileID: 8899621573563619629, guid: 965502d6579081d479e560550a8c7681, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: cc3717a1751cb304d80f50185b14c754, type: 3}
     - target: {fileID: 8976198269780233935, guid: 965502d6579081d479e560550a8c7681, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 52.57143
       objectReference: {fileID: 0}
+    - target: {fileID: 9077102000284157382, guid: 965502d6579081d479e560550a8c7681, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: bf20aa3cbc026674b9cad30acb0e2b8a, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2183,7 +2207,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 15}
-  m_SizeDelta: {x: 500, y: 40}
+  m_SizeDelta: {x: 640, y: 42}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &618262548
 CanvasRenderer:
@@ -2240,8 +2264,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 20
-  m_fontSizeBase: 20
+  m_fontSize: 26
+  m_fontSizeBase: 26
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 0
@@ -2320,7 +2344,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 300, y: -128}
-  m_SizeDelta: {x: 120, y: 30}
+  m_SizeDelta: {x: 120, y: 36}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &627577151
 CanvasRenderer:
@@ -2377,8 +2401,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
-  m_fontSizeBase: 22
+  m_fontSize: 26
+  m_fontSizeBase: 26
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2656,7 +2680,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 300, y: -14}
-  m_SizeDelta: {x: 120, y: 30}
+  m_SizeDelta: {x: 120, y: 36}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &712196238
 CanvasRenderer:
@@ -2713,8 +2737,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
-  m_fontSizeBase: 22
+  m_fontSize: 26
+  m_fontSizeBase: 26
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -3368,7 +3392,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -94, y: 41}
-  m_SizeDelta: {x: 380, y: 40}
+  m_SizeDelta: {x: 380, y: 42}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1041627367
 CanvasRenderer:
@@ -3425,8 +3449,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 26
-  m_fontSizeBase: 26
+  m_fontSize: 30
+  m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -4507,6 +4531,10 @@ PrefabInstance:
       propertyPath: m_text
       value: RESET PROGRESS
       objectReference: {fileID: 0}
+    - target: {fileID: 2644869888187472009, guid: 965502d6579081d479e560550a8c7681, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 9a95f0d68f3086e4397447712b1e97f1, type: 3}
     - target: {fileID: 4048395066128534836, guid: 965502d6579081d479e560550a8c7681, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -4607,10 +4635,18 @@ PrefabInstance:
       propertyPath: m_Text
       value: RESET PROGRESS
       objectReference: {fileID: 0}
+    - target: {fileID: 8899621573563619629, guid: 965502d6579081d479e560550a8c7681, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: cc3717a1751cb304d80f50185b14c754, type: 3}
     - target: {fileID: 8976198269780233935, guid: 965502d6579081d479e560550a8c7681, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 52.57143
       objectReference: {fileID: 0}
+    - target: {fileID: 9077102000284157382, guid: 965502d6579081d479e560550a8c7681, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: bf20aa3cbc026674b9cad30acb0e2b8a, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4893,7 +4929,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -94, y: -113}
-  m_SizeDelta: {x: 380, y: 32}
+  m_SizeDelta: {x: 380, y: 36}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2021291833
 CanvasRenderer:
@@ -4950,8 +4986,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 20
-  m_fontSizeBase: 20
+  m_fontSize: 26
+  m_fontSizeBase: 26
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

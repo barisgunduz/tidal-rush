@@ -52,7 +52,7 @@ public class SettingsController : MonoBehaviour
             var warning = resetProgressConfirmPanel.transform.Find("SafeArea/Subtext").GetComponent<TextMeshProUGUI>();
             warning.text = "Clear progress, records, card backs,\nbadges and journal pages?";
             warning.rectTransform.sizeDelta = new Vector2(500, 70);
-            warning.fontSize = 24;
+            warning.fontSize = 26;
             warning.color = HexColor("E8ECF4");
             ((RectTransform)resetProgressConfirmYesButton.transform).anchoredPosition = new Vector2(-90, -96);
             ((RectTransform)resetProgressConfirmNoButton.transform).anchoredPosition = new Vector2(90, -96);
@@ -73,7 +73,7 @@ public class SettingsController : MonoBehaviour
         SetupToggle(musicToggle, musicToggleTrack, musicToggleHandle, musicOnOffText,
             SoundSettings.IsMusicEnabled(), SoundSettings.SetMusicEnabled);
         VoyageMotion.Enter(this, musicToggle.transform.parent.parent.gameObject);
-        AddPreference("ReduceMotion", -408, "REDUCE MOTION", "Use still effects and transitions",
+        AddPreference("ReduceMotion", -408, "REDUCE MOTION", "Limit moving effects",
             VoyageMotion.Reduced, VoyageMotion.SetReduced);
         AddPreference("Vibration", -552, "VIBRATION", "On supported phones",
             SoundSettings.HapticsEnabled, SoundSettings.SetHapticsEnabled);

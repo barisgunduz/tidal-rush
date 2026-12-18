@@ -138,6 +138,7 @@ public class GameManager : MonoBehaviour
     private LevelData activeLevelData;
 
     private float timeRemaining;
+    private Image leftTimeBar, rightTimeBar;
     private float elapsedSeconds;
     private int firstActionFrame;
     private bool timerRunning;
@@ -653,6 +654,11 @@ public class GameManager : MonoBehaviour
 
     private void ResetTimer()
     {
+        if (!practice)
+        {
+            leftTimeBar = CreateTimeBar("DividerLineLeft", 1);
+            rightTimeBar = CreateTimeBar("DividerLineRight", 0);
+        }
         timeRemaining = activeLevelData.timeLimitSeconds;
         elapsedSeconds = 0f;
         timerRunning = false;
@@ -667,6 +673,20 @@ public class GameManager : MonoBehaviour
         }
 
         UpdateTimerDisplay();
+    }
+
+    private Image CreateTimeBar(string divider, float origin)
+    {
+        var track = gameplayHud.transform.Find(divider).GetComponent<Image>();
+        track.color = new Color32(139, 147, 167, 100);
+        var bar = new GameObject("Time remaining", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        bar.gameObject.layer = track.gameObject.layer;
+        bar.raycastTarget = false;
+        var rect = bar.rectTransform;
+        rect.SetParent(track.transform, false);
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(origin, 0.5f);
+        rect.sizeDelta = new Vector2(track.rectTransform.rect.width, 5);
+        return bar;
     }
 
     private void StartClock()
@@ -691,7 +711,7 @@ public class GameManager : MonoBehaviour
         if (!rushEnabled || practice) return;
         startPrompt.color = NormalTimerColor;
         startPrompt.text = bonuses == 2 ? "RUSH   +4s   MAX" :
-            $"RUSH   {streak} / 3    Three pairs in a row for +2s";
+            $"RUSH   {streak} / 3    Three clean pairs for +2s";
     }
 
     private void TickTimer()
@@ -764,6 +784,10 @@ public class GameManager : MonoBehaviour
         int seconds = Mathf.CeilToInt(timeRemaining);
         if (seconds == displayedSeconds) return;
         displayedSeconds = seconds;
+        float remaining = Mathf.Clamp01(seconds / activeLevelData.timeLimitSeconds);
+        leftTimeBar.rectTransform.localScale = rightTimeBar.rectTransform.localScale =
+            new Vector3(remaining, 1, 1);
+        leftTimeBar.color = rightTimeBar.color = timerUrgent ? UrgentTimerColor : NormalTimerColor;
         string clock = $"<mspace=0.66em>{FormatMinutesSeconds(timeRemaining)}</mspace>";
         timerText.text = timerUrgent ? $"!  {clock}  !" : clock;
     }

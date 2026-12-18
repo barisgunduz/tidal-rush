@@ -248,6 +248,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c596864e6a43c9349a8efa2a4e16871e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ButtonContent
+  standalone:
+    fill: {fileID: 21300000, guid: e605126e1906cc849b7a661969cf7034, type: 3}
+    border: {fileID: 21300000, guid: 13459f7d9ab6a4043873499d8eafd437, type: 3}
+    backdrop: {fileID: 21300000, guid: 1106bc5c563ef9b4e86983e001e3f139, type: 3}
+  panelWidth:
+    fill: {fileID: 21300000, guid: 9a95f0d68f3086e4397447712b1e97f1, type: 3}
+    border: {fileID: 21300000, guid: bf20aa3cbc026674b9cad30acb0e2b8a, type: 3}
+    backdrop: {fileID: 21300000, guid: cc3717a1751cb304d80f50185b14c754, type: 3}
   icon: {fileID: 4048395066128534836}
   label: {fileID: 1563522133914816312}
 --- !u!1 &6969553551844146941
@@ -360,7 +368,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 40, y: 0}
-  m_SizeDelta: {x: 220, y: 50}
+  m_SizeDelta: {x: 376, y: 56}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6979771043786730319
 CanvasRenderer:
@@ -417,8 +425,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 38
+  m_fontSizeBase: 38
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

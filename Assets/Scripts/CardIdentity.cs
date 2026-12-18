@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class CardIdentity : MonoBehaviour
 {
+    private Vector3 rimScale;
     public enum CardState
     {
         FaceDown,
@@ -34,10 +35,11 @@ public class CardIdentity : MonoBehaviour
     private GameObject front, back;
     private SpriteRenderer symbol, edge;
     private Transform shortStroke, longStroke;
+    private Vector3 checkPosition;
     private bool missed;
     private bool reduced;
 
-    private void Awake()
+    public void Initialize(int iconIndex, int rotationDegrees, float heightRatio)
     {
         // Only artwork turns. The root collider stays full width during rapid taps.
         reduced = VoyageMotion.Reduced;
@@ -48,26 +50,41 @@ public class CardIdentity : MonoBehaviour
         front.transform.SetParent(art, false);
         back.transform.SetParent(art, false);
         symbol = back.transform.Find("Symbol").GetComponent<SpriteRenderer>();
-        symbol.transform.localScale *= 0.84f;
+        // Keep both emblems square even when rotated on portrait cards.
+        var paperScale = new Vector3(1, heightRatio, 1);
+        rimScale = new Vector3(1.035f, heightRatio + 0.035f, 1);
+        front.transform.localScale = back.transform.localScale = paperScale;
+        var hitBox = GetComponent<BoxCollider2D>();
+        hitBox.size = Vector2.Scale(hitBox.size, paperScale);
+        var mount = new GameObject("Square mount").transform;
+        mount.SetParent(back.transform, false);
+        mount.localScale = new Vector3(1, 1 / heightRatio, 1);
+        symbol.transform.SetParent(mount, false);
+        symbol.transform.localScale *= 0.82f;
         var pattern = front.transform.Find("Pattern").GetComponent<SpriteRenderer>();
         int design = ProgressData.EquippedBack;
         var style = CardBacks.Designs[design];
         pattern.sprite = CardBacks.Instance.Emblem(design);
         pattern.color = style.Ink;
-        pattern.transform.localScale *= 0.78f;
+        pattern.transform.localScale = Vector3.Scale(pattern.transform.localScale,
+            mount.localScale) * 0.72f;
 
         var face = front.GetComponent<SpriteRenderer>();
         face.color = style.Paper;
         edge = Layer("Edge", face, -1);
-        edge.transform.localScale = Vector3.one * 1.035f;
+        edge.transform.localScale = rimScale;
         float side = face.sprite.bounds.size.x;
+        var shadow = Layer("Shadow", face, -2);
+        shadow.transform.localScale = rimScale;
+        shadow.transform.localPosition = Vector3.down * (0.042f * side);
+        shadow.color = HexColor("0F1420");
         shortStroke = Layer("Short stroke", face, 2).transform;
         longStroke = Layer("Long stroke", face, 2).transform;
-        shortStroke.localScale = new Vector3(0.064f, 0.024f, 1);
         longStroke.localScale = new Vector3(0.116f, 0.024f, 1);
-        shortStroke.localPosition = new Vector3(0.30f, 0.32f) * side;
-        longStroke.localPosition = new Vector3(0.36f, 0.34f) * side;
+        checkPosition = new Vector3(0.30f, heightRatio / 2 - 0.17f) * side;
+        longStroke.localPosition = new Vector3(0.36f, heightRatio / 2 - 0.15f) * side;
         shortStroke.localRotation = Quaternion.Euler(0, 0, -45);
+        ApplyIcon(iconIndex, rotationDegrees);
     }
 
     private SpriteRenderer Layer(string label, SpriteRenderer face, int order)
@@ -97,8 +114,10 @@ public class CardIdentity : MonoBehaviour
     public void SetMatched()
     {
         State = CardState.Matched;
+        back.GetComponent<SpriteRenderer>().color = Color.Lerp(HexColor("DEDDDB"), Teal, 0.18f);
         Mark(false);
         if (!reduced) StartCoroutine(Confirm());
+        else edge.transform.localScale = rimScale + Vector3.one * 0.035f;
     }
 
     public void ShowMiss() => Mark(true);
@@ -107,14 +126,17 @@ public class CardIdentity : MonoBehaviour
     {
         missed = miss;
         edge.color = miss ? HexColor("E8ECF4") : Teal;
-        longStroke.localRotation = Quaternion.Euler(0, 0, miss ? -45 : 45);
+        shortStroke.localPosition = miss ? longStroke.localPosition : checkPosition;
+        shortStroke.localScale = miss ? longStroke.localScale : new Vector3(0.064f, 0.024f, 1);
+        longStroke.localRotation = Quaternion.Euler(0, 0, 45);
         ShowMarks(back.activeSelf);
     }
 
     private void ShowMarks(bool visible)
     {
-        shortStroke.gameObject.SetActive(visible && State == CardState.Matched);
-        longStroke.gameObject.SetActive(visible && (missed || State == CardState.Matched));
+        bool show = visible && (missed || State == CardState.Matched);
+        shortStroke.gameObject.SetActive(show);
+        longStroke.gameObject.SetActive(show);
     }
 
     private void Turn(CardState state)
@@ -164,10 +186,10 @@ public class CardIdentity : MonoBehaviour
         for (float t = 0; t < 0.18f; t += Time.deltaTime)
         {
             float pulse = Mathf.Sin(Mathf.PI * t / 0.18f);
-            edge.transform.localScale = Vector3.one * (1.035f + 0.058f * pulse);
+            edge.transform.localScale = rimScale + Vector3.one * (0.035f + 0.052f * pulse);
             yield return null;
         }
-        edge.transform.localScale = Vector3.one * 1.035f;
+        edge.transform.localScale = rimScale + Vector3.one * 0.035f;
     }
 
     private static Color HexColor(string hex)

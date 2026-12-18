@@ -50,10 +50,11 @@ public class MainMenuController : MonoBehaviour
         Transform menu = continueButton.transform.parent;
         SettingsGlyph.Attach(settingsButton.transform.Find("Icon").GetComponent<Image>());
         VoyageMotion.Enter(this, menu.gameObject);
-        VoyageMotion.AddSea(menu);
         var logo = (RectTransform)menu.Find("WaveLogo");
         logo.sizeDelta = new Vector2(272, 272);
         logo.anchoredPosition = Vector2.up * 552;
+        var canvas = continueButton.GetComponentInParent<Canvas>().rootCanvas;
+        MenuHarbor.Attach(canvas.transform.Find("Background").GetComponent<Image>(), logo);
         foreach (string title in new[] { "TitleTIDAL", "TitleRUSH" })
         {
             var word = menu.Find(title).GetComponent<TextMeshProUGUI>();

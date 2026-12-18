@@ -9,6 +9,16 @@ using TMPro;
 // re-derived per screen.
 public class ButtonContent : MonoBehaviour
 {
+    [System.Serializable]
+    private struct Artwork
+    {
+        public Sprite fill;
+        public Sprite border;
+        public Sprite backdrop;
+    }
+
+    [SerializeField] private Artwork standalone;
+    [SerializeField] private Artwork panelWidth;
     [SerializeField] private Image icon;
     [SerializeField] private TextMeshProUGUI label;
 
@@ -37,6 +47,16 @@ public class ButtonContent : MonoBehaviour
     // button edge instead of scaling that padding too.
     public void SetWidth(float newWidth)
     {
+        // Settings lessons clone a wide button and use its compact artwork.
+        // The map has its own outlines and leaves these references empty.
+        var art = newWidth == 828 ? panelWidth : standalone;
+        if (art.fill && (newWidth == 630 || newWidth == 828))
+        {
+            transform.Find("Fill").GetComponent<Image>().sprite = art.fill;
+            transform.Find("Border").GetComponent<Image>().sprite = art.border;
+            transform.Find("Backdrop").GetComponent<Image>().sprite = art.backdrop;
+        }
+
         RectTransform rootRt = (RectTransform)transform;
         float oldWidth = rootRt.sizeDelta.x;
         if (Mathf.Approximately(oldWidth, newWidth))

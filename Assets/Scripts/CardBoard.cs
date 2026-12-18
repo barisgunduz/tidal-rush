@@ -25,8 +25,10 @@ public sealed class CardBoard
         int count = level.columns * level.rows;
         var deck = CardDeck.Deal(levelNumber, count / 2);
         float side = prefab.transform.Find("Front").GetComponent<SpriteRenderer>().sprite.bounds.size.x;
-        float pitch = side + spacing;
-        gridSize = new Vector2(level.columns * pitch - spacing, level.rows * pitch - spacing);
+        // Preserve target width on tall boards where vertical space is limited.
+        float heightRatio = level.rows > level.columns ? 1.02f : 1.18f;
+        Vector2 pitch = new Vector2(side, side * heightRatio) + Vector2.one * spacing;
+        gridSize = new Vector2(level.columns * pitch.x - spacing, level.rows * pitch.y - spacing);
         for (int i = 0; i < count; i++)
         {
             int row = i / level.columns;
@@ -34,9 +36,9 @@ public sealed class CardBoard
             var card = Object.Instantiate(prefab, root).GetComponent<CardIdentity>();
             card.name = $"Card_{row}_{col}";
             card.transform.localPosition = new Vector3(
-                (col - (level.columns - 1) * 0.5f) * pitch,
-                ((level.rows - 1) * 0.5f - row) * pitch, 0f);
-            card.ApplyIcon(deck[i].icon, deck[i].rotation);
+                (col - (level.columns - 1) * 0.5f) * pitch.x,
+                ((level.rows - 1) * 0.5f - row) * pitch.y, 0f);
+            card.Initialize(deck[i].icon, deck[i].rotation, heightRatio);
             card.FlipFaceDown();
             cards.Add(card);
         }
