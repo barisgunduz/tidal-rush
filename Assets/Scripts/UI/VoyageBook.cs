@@ -4,7 +4,7 @@ using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-public sealed class VoyageBook : JournalView
+public sealed partial class VoyageBook : JournalView
 {
     private RectTransform map, overlay, root;
     private ScrollRect scroll;
@@ -43,17 +43,22 @@ public sealed class VoyageBook : JournalView
         log.anchorMin = log.anchorMax = new Vector2(0.5f,1);
         Label(log,"LOGBOOK",0,28,184).color = Teal;
         Tap(log, () => { filter = 0; Browse(0); });
+        var collection = Rect(map,"Collection",254,88,-365,-188);
+        collection.anchorMin = collection.anchorMax = new Vector2(0.5f,1);
+        Label(collection,"COLLECTION",0,28,254).color = Teal;
+        Tap(collection,OpenCollection);
         int last = ProgressData.GetUnlockedLevel();
         if (!ProgressData.Cleared(last)) last--;
         int chapter = System.Array.FindIndex(LogPage.All, p => p.Stop == last);
         if (chapter >= 0 && last >= 5 && !ProgressData.Has(last, ProgressData.Seen))
         {
             invitationStop = last;
-            invitation = Rect(map,"MiraNote",220,88,-365,-188);
+            invitation = Rect(map,"MiraNote",220,88,365,-188);
             invitation.anchorMin = invitation.anchorMax = new Vector2(0.5f,1);
             Label(invitation,last % 5 == 0 ? "PORT LOG" : "MIRA",0,28,220).color = Teal;
             Tap(invitation, () => { index = chapter; filter = 0; Browse(0); });
             invitation.gameObject.SetActive(ProgressData.Stories);
+            log.gameObject.SetActive(!ProgressData.Stories);
         }
 
         if (ProgressData.NewWaters)
@@ -78,7 +83,7 @@ public sealed class VoyageBook : JournalView
         if (ProgressData.ChartStars != initialStars) SceneManager.LoadScene("LevelMap");
     }
 
-    private void Page(string title, string subtitle, int region)
+    private void Page(string title, string subtitle, int region, bool harbor = true)
     {
         scroll.StopMovement();
         group.interactable = false;
@@ -91,6 +96,7 @@ public sealed class VoyageBook : JournalView
         panel = Rect(root,"Page",900,1300,0,0);
         Label(panel,subtitle,590,31).color = Teal;
         Label(panel,title,508,52);
+        if (!harbor) { Update(); return; }
         var print = Rect(panel,"Harbor",730,190,0,345).gameObject.AddComponent<HarborPrint>();
         print.raycastTarget = false;
         print.Region = region;
@@ -177,7 +183,10 @@ public sealed class VoyageBook : JournalView
         {
             ProgressData.Mark(p.Stop, ProgressData.Seen);
             if (invitation && p.Stop == invitationStop)
+            {
                 invitation.gameObject.SetActive(false);
+                map.Find("Logbook").gameObject.SetActive(true);
+            }
             if (expanded) ProgressData.Mark(p.Stop, ProgressData.Read);
             Label(panel,expanded ? p.Copy : p.Copy.Split('.')[0] + ".",128,34,824,true);
             if (expanded && p.Source.Length > 0)
@@ -201,6 +210,7 @@ public sealed class VoyageBook : JournalView
             if (echo) echo.ShowMarker(ProgressData.Stories);
             if (invitation) invitation.gameObject.SetActive(ProgressData.Stories &&
                 !ProgressData.Has(invitationStop, ProgressData.Seen));
+            if (invitation) map.Find("Logbook").gameObject.SetActive(!invitation.gameObject.activeSelf);
             Draw();
         },600);
         Action("LEVEL MAP",-582,Close);

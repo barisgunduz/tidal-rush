@@ -50,10 +50,14 @@ public class CardIdentity : MonoBehaviour
         symbol = back.transform.Find("Symbol").GetComponent<SpriteRenderer>();
         symbol.transform.localScale *= 0.84f;
         var pattern = front.transform.Find("Pattern").GetComponent<SpriteRenderer>();
-        pattern.color = new Color(Slate.r, Slate.g, Slate.b, 0.58f);
+        int design = ProgressData.EquippedBack;
+        var style = CardBacks.Designs[design];
+        pattern.sprite = CardBacks.Instance.Emblem(design);
+        pattern.color = style.Ink;
         pattern.transform.localScale *= 0.78f;
 
         var face = front.GetComponent<SpriteRenderer>();
+        face.color = style.Paper;
         edge = Layer("Edge", face, -1);
         edge.transform.localScale = Vector3.one * 1.035f;
         float side = face.sprite.bounds.size.x;

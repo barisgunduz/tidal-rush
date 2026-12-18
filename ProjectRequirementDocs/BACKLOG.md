@@ -30,7 +30,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 
 ## Session checkpoint
 
-**18 December 2026.** Stage 10 is in the working tree. See the [route review](STAGE10.md) for the catalog, upgrade and remaining checks.
+**18 December 2026.** Stage 11 collections and records are implemented. See the [Editor review](STAGE11.md) and [volunteer study plan](ARTIST_PACK_STUDY.md).
 
 | Stage | Implemented |
 |---|---|
@@ -40,6 +40,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 | 8 | Card feedback, stable timer digits, illustrated journal, transitions and reduced motion. See [screen comparisons](Stage8/README.md). |
 | 9 | Three music loops, 14 cues and optional vibration. All 15 boards and Echo were completed muted in Play Mode. The [audio report](AUDIO.md) covers interruptions and restoration of 65 saved fields. |
 | 10 | Two passages through three regions, practice, 30 stops, 90 stars, Chart the Channel, the stop 8 fork and offline pages. |
+| 11 | Five card backs, six port badges, harbor pennants, equipment and records. No commerce in the game. |
 
 ### Open checks
 
@@ -50,7 +51,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 ### Remaining milestones
 
 1. Complete editorial and player review of the stage 10 candidate before final balancing.
-2. Stage 11. Add badges, earned card backs, previews and record browsing. Keep launch activities free.
+2. Stage 11. Run the voluntary concept study outside the game before deciding on V1.1.
 3. Stage 12. Add contextual teaching, replayable help and encounter preferences.
 4. Stage 13. Validate the catalog, saves, accessibility and performance on real iOS devices.
 5. Stage 14. Prepare the signed build, TestFlight testing, store assets and submission.

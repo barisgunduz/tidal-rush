@@ -57,8 +57,10 @@ See the [stage 10 review](STAGE10.md) for Play Mode results and publication chec
 
 ## Stage 11. Rewards and sustainable revenue
 
-- [ ] 11.1 Expose best time, moves and stars. Add badges, earned card backs and a preview and equip screen.
-- [ ] 11.2 Verify one-time grants, offline play, resets, accessibility and duplicate protection. Keep every core activity free.
+The [collection review](STAGE11.md) covers Editor checks. The [artist pack study](ARTIST_PACK_STUDY.md) is a concept only. Volunteer evidence and a V1.1 decision are pending.
+
+- [x] 11.1 Expose best time, moves and stars. Add badges, earned card backs and a preview and equip screen.
+- [x] 11.2 Verify one-time grants, offline play, resets, accessibility and duplicate protection. Keep every core activity free.
 - [ ] 11.3 Test interest in a clearly marked concept preview with volunteers outside live play. No purchase prompts or live payments in V1.0.
 - [ ] 11.4 Decide whether to build the V1.1 pack using the [commercial safeguards](VOYAGE.md#commercial-safeguards). No revenue experiment may change difficulty.
 

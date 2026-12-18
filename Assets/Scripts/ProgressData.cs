@@ -50,6 +50,44 @@ public static class ProgressData
     private const string LegacyWins = "TidalRush.LegacyWins";
     private const string ChartKey = "TidalRush.Chart.v1.Stars";
     private const string Notice = "TidalRush.ReturnPassage";
+    private const string BackKey = "TidalRush.EquippedBack";
+    private const string EarnedKey = "TidalRush.EarnedBacks";
+
+    // Reconcile old saves and interrupted grants. A replay can only add bits.
+    private static void GrantBacks(int total)
+    {
+        int previous = PlayerPrefs.GetInt(EarnedKey, 1);
+        int earned = previous | 1;
+        for (int id = 1; id < CardBacks.Designs.Length; id++)
+            if (total >= CardBacks.Designs[id].Stars) earned |= 1 << id;
+        if (earned == previous) return;
+        PlayerPrefs.SetInt(EarnedKey, earned);
+        PlayerPrefs.Save();
+    }
+
+    public static bool OwnsBack(int id) => id >= 0 && id < CardBacks.Designs.Length &&
+        (id == 0 || (PlayerPrefs.GetInt(EarnedKey, 1) & (1 << id)) != 0);
+
+    public static int EquippedBack
+    {
+        get
+        {
+            int id = PlayerPrefs.GetInt(BackKey);
+            return OwnsBack(id) ? id : 0;
+        }
+    }
+
+    public static bool EquipBack(int id)
+    {
+        if (!OwnsBack(id)) return false;
+        PlayerPrefs.SetInt(BackKey, id);
+        PlayerPrefs.Save();
+        return true;
+    }
+
+    // Each seal is the permanent clear record itself, including pre-star wins.
+    public static bool HasSeal(int port) => port > 0 && port <= LevelCatalog.Instance.Count &&
+        port % 5 == 0 && Cleared(port);
     public static int ChartStars => PlayerPrefs.GetInt(ChartKey);
     public static bool Stories
     {
@@ -97,6 +135,7 @@ public static class ProgressData
             LevelSelection.ReturnAfterUnlock(9);
         }
         PlayerPrefs.Save();
+        GetSummary();
     }
 
     public static int GetMatchingStars(int level) => PlayerPrefs.GetInt(BestStarsKeyPrefix + level);
@@ -124,7 +163,9 @@ public static class ProgressData
     public static ProgressSummary GetSummary()
     {
         Migrate();
-        return new ProgressSummary(LevelCatalog.Instance.Count, GetUnlockedLevel(), GetBestStars);
+        var summary = new ProgressSummary(LevelCatalog.Instance.Count, GetUnlockedLevel(), GetBestStars);
+        GrantBacks(summary.TotalStars);
+        return summary;
     }
 
     public static int GetUnlockedLevel()
@@ -159,6 +200,7 @@ public static class ProgressData
 
         PlayerPrefs.SetInt(BestStarsKeyPrefix + level, stars);
         PlayerPrefs.Save();
+        GetSummary();
     }
 
     // Zero means no timed win has been recorded, including on older saves.
@@ -232,6 +274,8 @@ public static class ProgressData
         int levelCount = LevelCatalog.Instance.Count;
         PlayerPrefs.SetInt(UnlockedLevelKey, 1);
         PlayerPrefs.DeleteKey(EchoBestKey);
+        PlayerPrefs.DeleteKey(BackKey);
+        PlayerPrefs.DeleteKey(EarnedKey);
         PlayerPrefs.DeleteKey(ChartKey);
         PlayerPrefs.DeleteKey(Notice);
         PlayerPrefs.SetInt(LegacyWins, 0);

@@ -39,5 +39,13 @@ public sealed class HarborPrint : MaskableGraphic
         Bar(Echo ? teal : dim,218,50,40,22);
         if (Echo) Quad(teal,new(212,65),new(113,82),new(113,47),new(212,56));
         for (int i = 0; i < 3; i++) Bar(Channel ? teal : dim, -304+i*40,-34,12,16+i*6);
+        // A permanent pair of pennants for each region, one per passage.
+        for (int i = 0; i < 6; i++)
+        {
+            if (!ProgressData.HasSeal((i+1)*5)) continue;
+            float x = -332 + i*32;
+            Bar(paper,x,19,3,49);
+            Quad(i < 3 ? teal : paper,new(x,68),new(x+25,60),new(x,51),new(x,68));
+        }
     }
 }

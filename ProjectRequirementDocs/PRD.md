@@ -6,7 +6,7 @@ The project aims to deliver a polished iOS game and document a repeatable Unity 
 
 ## Reading this document
 
-The round rules, level table, save behavior and navigation below describe the stage 10 candidate build. The [active roadmap](ROADMAP.md) defines delivery order. The [voyage design](VOYAGE.md) defines the planned experience and experiment parameters.
+The round rules, level table, save behavior and navigation below describe the stage 11 candidate build. The [active roadmap](ROADMAP.md) defines delivery order. The [voyage design](VOYAGE.md) defines the planned experience and experiment parameters.
 
 ## Current round rules
 
@@ -81,6 +81,12 @@ The result panel shows this run's stars, elapsed time, moves, personal bests and
 Each win can improve the star rating, completion time or move count independently. Each two-card attempt counts as one move, including mismatches and the final match. Hints add no moves. The first win on a level with no move record sets the baseline. Only a win with fewer moves replaces it.
 
 Elapsed time accumulates from the first action to the final match independently of the countdown. Display seconds rounded up to hundredths. The v2 clock uses a separate time key so scene-start records remain intact until reset. It excludes pauses and includes time spent on hints and mismatches. Compare fractional seconds before display rounding. Only a faster win replaces a time record, independently of stars. Older saves gain their first time record on the next win for each level.
+
+## Collection
+
+COLLECTION opens from the map. BACKS shows a preview, availability and remaining stars. Compass is the default. Ocean Wave requires 15 stars, Deep Sea 35, Storm 60 and Golden Anchor 90. All face-down cards share the selected design. Earned designs persist without spending stars. BADGES shows the six port clears and two activity stamps. Each port adds a flag to the journal harbor. RECORDS groups five stops per page. Time and moves show independent matching records. Stop 8 also shows the two route ratings. Missing records show N/A.
+
+Reset clears badges, earned backs, equipped selection, pages, stamps and gameplay progress. Preferences survive. See the [verification notes](STAGE11.md).
 
 ## Progress totals
 
