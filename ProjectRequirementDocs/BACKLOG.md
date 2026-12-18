@@ -12,7 +12,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 
 - [x] 1.1 Reconcile this backlog with the current implementation.
 - [x] 1.2 Update the README with setup instructions and current features.
-- [x] 1.3 Document all 15 authored levels in the PRD.
+- [x] 1.3 Document all 30 authored levels in the PRD.
 - [x] 1.4 Update the typography section in BRAND.
 - [x] 1.5 Remove stale or duplicate claims across the documents.
 - [x] 1.6 Document the planned return to the map after every round in the PRD.
@@ -21,16 +21,16 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 
 | Area | Implemented behavior |
 |---|---|
-| Board | The shared [LevelCatalog](../Assets/Resources/LevelCatalog.asset) references Level_01 through Level_15. Each round shuffles pairs. Grid sizing accounts for both width and height. |
+| Board | The shared [LevelCatalog](../Assets/Resources/LevelCatalog.asset) references Level_01 through Level_30. Each round shuffles pairs. Grid sizing accounts for both width and height. |
 | Matching | Mouse and touch input reveal cards. A match requires the same icon and rotation. A flip takes 0.24 seconds and a match pulse takes 0.18 seconds. A mismatch waits 0.7 seconds before flipping back. |
-| Difficulty | The [level table](PRD.md#level-progression) lists all 15 boards. The first flip or hint starts the clock. The timer reaches 28 seconds on level 10 and rises to 95 seconds on level 15. Larger boards and rotations begin on level 11. |
+| Difficulty | The [level table](PRD.md#level-progression) lists all 30 boards. The first flip or hint starts the clock. The timer reaches 28 seconds on level 10 and rises to 95 seconds on level 15. Larger boards and rotations begin on level 11. |
 | HUD | The HUD shows level, time, moves and matches. The countdown turns orange and pulses in the last five seconds. |
 | Local saves | ProgressData stores the highest unlocked level and each level's best stars, fastest win, fewest moves and best partial match count in PlayerPrefs. Reset clears all records and restores level 1. Sound preferences are separate. |
-| Navigation | Main menu PLAY or CONTINUE opens LevelMap. Tap an unlocked node to start its board or use PLAY for the highest unlocked level. A win unlocks the next level up to 15. Regular wins lead to the map. The final win offers the map or main menu. After a loss, Retry starts the same board immediately. Level Map selects the attempted level for Retry. Back to Menu exits directly. |
+| Navigation | Main menu PLAY or CONTINUE opens LevelMap. Tap an unlocked node to start its board or use PLAY for the highest unlocked level. A win unlocks the next level up to 30. Regular wins lead to the map. The final win offers the map or main menu. After a loss, Retry starts the same board immediately. Level Map selects the attempted level for Retry. Back to Menu exits directly. |
 
 ## Session checkpoint
 
-**17 December 2026.** The playable build on master is [69aef66](https://github.com/barisgunduz/tidal-rush/commit/69aef66f16f40777f0ca91981034fe400e3e67cc). The next development task is [10.1](ROADMAP.md#stage-10-regions-encounters-and-replay).
+**18 December 2026.** Stage 10 is in the working tree. See the [route review](STAGE10.md) for the catalog, upgrade and remaining checks.
 
 | Stage | Implemented |
 |---|---|
@@ -39,6 +39,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 | 7 | Capped Rush bonus, Mira, Lighthouse Echo and the first logbook stamp. See the [balance trials](BALANCE.md). |
 | 8 | Card feedback, stable timer digits, illustrated journal, transitions and reduced motion. See [screen comparisons](Stage8/README.md). |
 | 9 | Three music loops, 14 cues and optional vibration. All 15 boards and Echo were completed muted in Play Mode. The [audio report](AUDIO.md) covers interruptions and restoration of 65 saved fields. |
+| 10 | Two passages through three regions, practice, 30 stops, 90 stars, Chart the Channel, the stop 8 fork and offline pages. |
 
 ### Open checks
 
@@ -48,7 +49,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 
 ### Remaining milestones
 
-1. Stage 10. Give the existing 15 stops stable IDs, varied objectives and an ending. Add Chart the Channel, expand the offline logbook and test an alternate route at stop 8. Expand to 30 only if the first route passes.
+1. Complete editorial and player review of the stage 10 candidate before final balancing.
 2. Stage 11. Add badges, earned card backs, previews and record browsing. Keep launch activities free.
 3. Stage 12. Add contextual teaching, replayable help and encounter preferences.
 4. Stage 13. Validate the catalog, saves, accessibility and performance on real iOS devices.
@@ -137,7 +138,7 @@ Device and cold restart checks remain open. See the [audio review](AUDIO.md) for
 - [x] Retry immediately after a timeout during a pending reveal. Check for stale card references and input locks.
 - [x] Verify best-star retention, progress reset and separate audio preferences in Play Mode.
 - [ ] Verify progress and preferences after a cold restart on hardware.
-- [ ] Check the candidate time limits on levels 11 through 15, especially the 21-pair final board. Review rotated symbol readability, star thresholds and hint allowances.
+- [ ] Check the candidate time limits on levels 11 through 15, and 16 through 30, especially both 21-pair boards. Review rotated symbol readability, star thresholds and hint allowances.
 - [x] Compare Editor captures with the approved mockups and test simulated safe areas.
 - [ ] Check safe areas, board edges and touch targets on physical phones and tablets.
 - [x] Verify both result paths, replay, final completion and Settings navigation in Play Mode.

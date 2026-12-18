@@ -12,6 +12,9 @@ public class GameManager : MonoBehaviour
 
     [Header("Level Data")]
     public int currentLevel = 1;
+    private VoyageStop stop;
+    private bool practice, distinction;
+    private CardIdentity marked;
 
     [Header("Grid")]
     [SerializeField] private float cellSpacing = 0.15f;
@@ -161,7 +164,10 @@ public class GameManager : MonoBehaviour
         Random.InitState(System.Environment.TickCount);
         WireEndScreenButtons();
         SetupPauseToggles();
+        practice = LevelSelection.Practice;
+        if (practice) rushEnabled = false;
         currentLevel = LevelSelection.ConsumeOrContinue();
+        stop = VoyageRoute.At(currentLevel);
         activeLevelData = LevelCatalog.Instance.GetLevel(currentLevel);
         StartRound();
     }
@@ -338,7 +344,7 @@ public class GameManager : MonoBehaviour
 
     private void OnApplicationPause(bool suspended)
     {
-        if (suspended && timerRunning) OnPauseClicked();
+        if (suspended && (timerRunning || inputLocked || practice)) OnPauseClicked();
     }
 
 
@@ -574,6 +580,8 @@ public class GameManager : MonoBehaviour
             a.SetMatched();
             b.SetMatched();
             matchCount++;
+            if (matchCount == 1 && marked != null && (a == marked || b == marked))
+                distinction = true;
             Cue feedback = Cue.Match;
             if (matchCount < pairCount && rushEnabled && bonuses < 2 &&
                 !assistedPairs.Contains((a.IconIndex, a.RotationDegrees)))
@@ -583,6 +591,7 @@ public class GameManager : MonoBehaviour
                 {
                     streak = 0;
                     bonuses++;
+                    if (stop.Chain) distinction = true;
                     timeRemaining += 2f;
                     UpdateTimerDisplay();
                     SetTimerUrgent(timeRemaining <= urgentThresholdSeconds);
@@ -643,9 +652,7 @@ public class GameManager : MonoBehaviour
         timeRemaining = activeLevelData.timeLimitSeconds;
         elapsedSeconds = 0f;
         timerRunning = false;
-        startPrompt.text = currentLevel >= 11
-            ? "Match the symbol and its direction"
-            : "Tap a card to start";
+        startPrompt.text = practice ? "Practice only. No records." : stop.Prompt;
         startPrompt.gameObject.SetActive(true);
         timerUrgent = false;
 
@@ -661,6 +668,7 @@ public class GameManager : MonoBehaviour
     private void StartClock()
     {
         if (timerRunning) return;
+        if (practice) return;
         firstActionFrame = Time.frameCount;
         timerRunning = true;
         startPrompt.gameObject.SetActive(rushEnabled);
@@ -676,7 +684,7 @@ public class GameManager : MonoBehaviour
 
     private void UpdateRush()
     {
-        if (!rushEnabled) return;
+        if (!rushEnabled || practice) return;
         startPrompt.color = NormalTimerColor;
         startPrompt.text = bonuses == 2 ? "RUSH   +4s   MAX" :
             $"RUSH   {streak} / 3    Three pairs in a row for +2s";
@@ -744,6 +752,11 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        if (practice)
+        {
+            timerText.text = "FREE";
+            return;
+        }
         int seconds = Mathf.CeilToInt(timeRemaining);
         if (seconds == displayedSeconds) return;
         displayedSeconds = seconds;
@@ -768,20 +781,29 @@ public class GameManager : MonoBehaviour
         roundEnded = true;
         timerRunning = false;
 
+        if (practice)
+        {
+            personalBest.text = "Practice complete";
+            starGoal.text = "No stars or records saved";
+            ShowLevelComplete();
+            return;
+        }
+
         int previous = ProgressData.GetUnlockedLevel();
-        ProgressData.SetUnlockedLevelIfHigher(currentLevel + 1);
-        int unlocked = ProgressData.GetUnlockedLevel();
-        if (unlocked > previous)
-            LevelSelection.ReturnAfterUnlock(unlocked);
 
         int moveTarget = RoundRules.MoveTarget(pairCount);
         int timeTarget = RoundRules.TimeTarget(activeLevelData.timeLimitSeconds);
         lastStarsEarned = RoundRules.CalculateStarRating(moveCount, elapsedSeconds, moveTarget, timeTarget);
         float previousTime = ProgressData.GetBestTimeSeconds(currentLevel);
         int previousMoves = ProgressData.GetBestMoves(currentLevel);
+        ProgressData.SetUnlockedLevelIfHigher(currentLevel + 1);
         ProgressData.SetBestStarsIfHigher(currentLevel, lastStarsEarned);
         ProgressData.SetBestTimeIfFaster(currentLevel, elapsedSeconds);
         ProgressData.SetBestMovesIfLower(currentLevel, moveCount);
+        int unlocked = ProgressData.GetUnlockedLevel();
+        if (unlocked > previous) LevelSelection.ReturnAfterUnlock(unlocked);
+        if (stop.Goal == Objective.Clean && assistedPairs.Count == 0) distinction = true;
+        if (distinction) ProgressData.Mark(currentLevel, ProgressData.Distinction);
         ShowRecords(previousTime, previousMoves, moveTarget, timeTarget);
 
         VoyageAudio.Play(Cue.Win);
@@ -837,7 +859,7 @@ public class GameManager : MonoBehaviour
 
         if (levelCompleteTimeText != null)
         {
-            levelCompleteTimeText.text = FormatFinishTime(elapsedSeconds);
+            levelCompleteTimeText.text = practice ? "FREE" : FormatFinishTime(elapsedSeconds);
         }
 
         if (levelCompleteLevelText != null)
@@ -852,13 +874,21 @@ public class GameManager : MonoBehaviour
 
         UpdateLevelCompleteStars();
 
-        if (currentLevel == LevelCatalog.Instance.Count)
+        if (practice)
+        {
+            continueButton.GetComponent<ButtonContent>().Label.text = "LEVEL MAP";
+        }
+        else if (currentLevel == LevelCatalog.Instance.Count)
         {
             ProgressSummary summary = ProgressData.GetSummary();
             winHeading.text = "GAME";
-            winSubtitle.text = $"Total stars: {summary.TotalStars} / {summary.MaxStars}";
+            winSubtitle.text = $"All home    {summary.TotalStars} / {summary.MaxStars} stars";
             continueButton.GetComponent<ButtonContent>().Label.text = "LEVEL MAP";
             levelMapLink.GetComponentInChildren<TextMeshProUGUI>().text = "MAIN MENU";
+        }
+        else if (stop.Ending != null || distinction)
+        {
+            winSubtitle.text = stop.Ending ?? "Bonus goal complete";
         }
 
         if (endScreenBackground != null)
@@ -959,7 +989,7 @@ public class GameManager : MonoBehaviour
 
     private void OnWinLinkClicked()
     {
-        if (currentLevel == LevelCatalog.Instance.Count)
+        if (!practice && currentLevel == LevelCatalog.Instance.Count)
             OnBackToMenuClicked();
         else
             OnContinueClicked();
@@ -990,6 +1020,33 @@ public class GameManager : MonoBehaviour
         SceneManager.LoadScene(destination);
     }
 
+    private IEnumerator PreviewDeal()
+    {
+        inputLocked = true;
+        hintButton.interactable = false;
+        // Highlight one actual pair before revealing the rest of a search board.
+        marked = stop.Marked ? board.Cards[Random.Range(0, board.Cards.Count)] : null;
+        if (marked != null)
+        {
+            foreach (var card in board.Cards)
+                if (card.IconIndex == marked.IconIndex && card.RotationDegrees == marked.RotationDegrees)
+                    card.FlipFaceUp();
+            yield return new WaitForSeconds(1.8f);
+        }
+        if (stop.Preview)
+        {
+            foreach (var card in board.Cards) card.FlipFaceUp();
+            yield return new WaitForSeconds(2.4f);
+        }
+        foreach (var card in board.Cards) card.FlipFaceDown();
+        yield return new WaitForSeconds(0.26f);
+        inputLocked = false;
+        UpdateHintUI();
+        startPrompt.text = practice ? "Practice only. No records." :
+            stop.Marked ? "Find the lit pair first" :
+            stop.Step < 360 ? "Match the symbol and its direction" : "Tap a card to start";
+    }
+
     private void StartRound()
     {
         reducedMotion = VoyageMotion.Reduced;
@@ -1001,10 +1058,21 @@ public class GameManager : MonoBehaviour
         Camera cam = Camera.main;
         cam.orthographic = true;
         cam.orthographicSize = referenceAspectHeight / 2f;
+        if (practice && currentLevel % 5 == 1)
+        {
+            activeLevelData = Instantiate(activeLevelData);
+            activeLevelData.rows = 2;
+            activeLevelData.columns = 4;
+        }
         pairCount = activeLevelData.columns * activeLevelData.rows / 2;
         board = new CardBoard(transform, cam, cardPrefab, activeLevelData, currentLevel,
             cellSpacing, new Vector2(horizontalMarginRatio, verticalMarginRatio));
 
+        if (practice && currentLevel % 5 == 1)
+        {
+            Destroy(activeLevelData);
+            activeLevelData = LevelCatalog.Instance.GetLevel(currentLevel);
+        }
         pausePanel.SetActive(false);
         hintsRemaining = RoundRules.GetHintAllowanceForLevel(currentLevel);
         UpdateHintUI();
@@ -1012,6 +1080,7 @@ public class GameManager : MonoBehaviour
         ResetTimer();
         UpdateLevelText();
         UpdateUI();
+        if (stop.Preview || stop.Marked) StartCoroutine(PreviewDeal());
     }
 
 }

@@ -46,6 +46,7 @@ public sealed class LevelCatalog : ScriptableObject
             throw new InvalidOperationException("LevelCatalog requires at least one level.");
         }
 
+        VoyageRoute.Validate(Count);
         for (int i = 0; i < levels.Length; i++)
         {
             if (levels[i] == null || levels[i].levelNumber != i + 1)

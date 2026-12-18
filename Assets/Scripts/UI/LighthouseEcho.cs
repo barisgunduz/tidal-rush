@@ -3,21 +3,19 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-public sealed class LighthouseEcho : MonoBehaviour
+public sealed class LighthouseEcho : JournalView
 {
     private enum Phase { Closed, Story, Example, Watch, Repeat, Miss, Complete }
 
-    private static readonly Color32 Teal = new(79, 209, 197, 255);
-    private static readonly Color32 White = new(232, 236, 244, 255);
-    private static readonly Color32 Navy = new(15, 20, 32, 255);
+    private RectTransform entry;
     private readonly int[] pattern = new int[6];
     private readonly LanternGraphic[] lights = new LanternGraphic[3];
-    private TMP_FontAsset headingFont, bodyFont;
+    public void ShowMarker(bool visible) => entry.gameObject.SetActive(visible);
     private TextMeshProUGUI heading, message, status, marker;
     private RawImage portrait;
     private TextMeshProUGUI chapter;
     private Button action, pause, exit;
-    private RectTransform page, panel, map;
+    private RectTransform page, map;
     private ScrollRect scroll;
     private CanvasGroup mapGroup;
     private Phase phase;
@@ -32,7 +30,7 @@ public sealed class LighthouseEcho : MonoBehaviour
         scroll = mapScroll;
         headingFont = primary.GetComponent<ButtonContent>().Label.font;
         bodyFont = font;
-        var entry = Rect(third.parent, "FirstBuoy", 210, 168, 0, 0);
+        entry = Rect(third.parent, "FirstBuoy", 210, 168, 0, 0);
         entry.anchorMin = entry.anchorMax = new Vector2(0.19f, third.anchorMin.y);
         entry.anchoredPosition = Vector2.up * (third.anchoredPosition.y - 16);
         var buoy = Lamp(entry, 1, 0, 22, 104);
@@ -41,10 +39,7 @@ public sealed class LighthouseEcho : MonoBehaviour
         RefreshMarker();
         Tap(entry, Open);
 
-        var log = Rect(map, "Logbook", 184, 88, 365, -188);
-        log.anchorMin = log.anchorMax = new Vector2(0.5f, 1);
-        Label(log, "LOGBOOK", 0, 28, 184).color = Teal;
-        Tap(log, Open);
+        ShowMarker(ProgressData.Stories);
 
         // A sibling shields the entire canvas. Keep the original scroll position.
         if (!map.TryGetComponent(out mapGroup))
@@ -78,72 +73,7 @@ public sealed class LighthouseEcho : MonoBehaviour
         page.gameObject.SetActive(false);
     }
 
-    private static RectTransform Rect(Transform parent, string id, float w, float h, float x, float y)
-    {
-        var rect = new GameObject(id, typeof(RectTransform)).GetComponent<RectTransform>();
-        rect.gameObject.layer = parent.gameObject.layer;
-        rect.SetParent(parent, false);
-        rect.sizeDelta = new Vector2(w, h);
-        rect.anchoredPosition = new Vector2(x, y);
-        return rect;
-    }
 
-    private TextMeshProUGUI Label(Transform parent, string text, float y, float size,
-        float width = 880, bool body = false)
-    {
-        var label = Rect(parent, "Caption", width, body ? 220 : size * 1.6f, 0, y)
-            .gameObject.AddComponent<TextMeshProUGUI>();
-        label.font = body ? bodyFont : headingFont;
-        label.alignment = TextAlignmentOptions.Center;
-        label.color = White;
-        label.text = text;
-        label.fontSize = size;
-        label.raycastTarget = false;
-        return label;
-    }
-
-    private LanternGraphic Lamp(Transform parent, int index, float x, float y, float size)
-    {
-        var lamp = Rect(parent, "Lantern" + (index + 1), size, size, x, y)
-            .gameObject.AddComponent<LanternGraphic>();
-        lamp.Shape = index;
-        lamp.raycastTarget = false;
-        if (parent == panel)
-            Label(lamp.transform, (index + 1).ToString(), 0, 58, 100);
-        return lamp;
-    }
-
-    private static void Tap(RectTransform rect, UnityAction callback)
-    {
-        Graphic target = rect.GetComponent<LanternGraphic>();
-        if (!target)
-        {
-            target = rect.gameObject.AddComponent<Image>();
-            target.color = Color.clear;
-        }
-        target.raycastTarget = true;
-        var button = rect.gameObject.AddComponent<Button>();
-        button.targetGraphic = target;
-        button.onClick.AddListener(callback);
-    }
-
-    private Button Control(Button source, string id, float y, UnityAction callback)
-    {
-        var button = Instantiate(source, panel);
-        button.name = id;
-        button.onClick = new Button.ButtonClickedEvent();
-        button.onClick.AddListener(callback);
-        var rect = (RectTransform)button.transform;
-        rect.anchorMin = rect.anchorMax = Vector2.one * 0.5f;
-        rect.anchoredPosition = Vector2.up * y;
-        var content = button.GetComponent<ButtonContent>();
-        content.SetWidth(630);
-        content.Icon.gameObject.SetActive(false);
-        content.Label.rectTransform.anchoredPosition = Vector2.zero;
-        content.Label.rectTransform.sizeDelta = new Vector2(600, 72);
-        content.Label.fontSize = 38;
-        return button;
-    }
 
     private void RefreshMarker()
     {
@@ -151,7 +81,7 @@ public sealed class LighthouseEcho : MonoBehaviour
         marker.color = Teal;
     }
 
-    private void Open()
+    public void Open()
     {
         scroll.StopMovement();
         VoyageAudio.SetEcho(true);
@@ -193,6 +123,7 @@ public sealed class LighthouseEcho : MonoBehaviour
             case Phase.Story:
             case Phase.Complete:
                 replays = 0;
+                ProgressData.Mark(3, ProgressData.Played);
                 phase = Phase.Example;
                 Draw();
                 break;

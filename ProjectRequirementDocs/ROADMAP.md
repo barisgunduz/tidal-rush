@@ -48,10 +48,12 @@ The first ten levels are a test slice. An upgrade must never shrink the current 
 
 ## Stage 10. Regions, encounters and replay
 
-- [ ] 10.1 Author the first 15 stops with stable IDs, alternating tasks and a complete ending. Build Chart the Channel as the second side game.
-- [ ] 10.2 Implement optional map encounters, offline logbook, replay, content sources and story preferences. Review every fact, illustration and translation.
-- [ ] 10.3 Test the three regions, a skill recap at each boundary and a short recovery stop after each peak. Prototype an [alternate route](VOYAGE.md#a-different-way-through-a-stop) at stop 8. Verify separate records and a single star total. Reject levels differentiated only by a tighter timer.
-- [ ] 10.4 Expand to 30 only after the first route passes. Verify 15-to-30 upgrades, prior completion badges and rewards. Freeze the launch catalog before final balancing.
+See the [stage 10 review](STAGE10.md) for Play Mode results and publication checks.
+
+- [x] 10.1 Author the first 15 stops with stable IDs, alternating tasks and a complete ending. Build Chart the Channel as the second side game.
+- [ ] 10.2 Optional map encounters, offline logbook, replay, sources and story preferences implemented. Complete independent publication review of copy, illustrations and future translations.
+- [x] 10.3 Test the three regions, a skill recap at each boundary and a short recovery stop after each peak. Prototype an [alternate route](VOYAGE.md#a-different-way-through-a-stop) at stop 8. Verify separate records and a single star total. Reject levels differentiated only by a tighter timer.
+- [x] 10.4 Expand to 30 only after the first route passes. Verify 15-to-30 upgrades, prior completion badges and rewards. Freeze the launch catalog before final balancing.
 
 ## Stage 11. Rewards and sustainable revenue
 

@@ -25,6 +25,7 @@ public sealed class LevelMapController : MonoBehaviour
     private ScrollRect mapScroll;
     private bool leavingMap;
     private int selectedLevel;
+    private VoyageBook book;
 
     private void Start()
     {
@@ -48,11 +49,15 @@ public sealed class LevelMapController : MonoBehaviour
 
         bool showMarker = retry.HasValue || ProgressData.GetBestStars(unlockedLevel) == 0;
         LevelRouteGraphic route = CreateLevelNodes(progress.LevelCount, unlockedLevel, showMarker);
+        LighthouseEcho echo = null;
         if (unlockedLevel > 3)
         {
-            gameObject.AddComponent<LighthouseEcho>().Bind(safeArea, nodes[2], playButton,
+            echo = gameObject.AddComponent<LighthouseEcho>();
+            echo.Bind(safeArea, nodes[2], playButton,
                 backButton, journalFont, mapScroll, miraPortrait);
         }
+        book = gameObject.AddComponent<VoyageBook>();
+        book.Bind(safeArea, playButton, backButton, journalFont, mapScroll, echo, Launch);
         FocusLevel(selectedLevel);
         if (scrollPosition.HasValue)
             mapScroll.verticalNormalizedPosition = scrollPosition.Value;
@@ -139,7 +144,12 @@ public sealed class LevelMapController : MonoBehaviour
 
     private void PlayLevel(int level)
     {
-        if (leavingMap || !LevelSelection.TrySelect(level)) return;
+        if (!leavingMap && !book.Choose(level)) Launch(level, false);
+    }
+
+    private void Launch(int level, bool practice)
+    {
+        if (leavingMap || !LevelSelection.TrySelect(level, practice)) return;
 
         leavingMap = true;
         SceneManager.LoadScene("MainGame");

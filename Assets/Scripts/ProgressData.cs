@@ -1,4 +1,7 @@
 using UnityEngine;
+#if UNITY_EDITOR
+using PlayerPrefs = VoyageTestPrefs;
+#endif
 
 public readonly struct ProgressSummary
 {
@@ -44,6 +47,70 @@ public static class ProgressData
     private const string BestMatchesKeyPrefix = "TidalRush.BestMatches.";
     private const string EchoBestKey = "TidalRush.LighthouseEcho.BestReplays";
 
+    private const string LegacyWins = "TidalRush.LegacyWins";
+    private const string ChartKey = "TidalRush.Chart.v1.Stars";
+    private const string Notice = "TidalRush.ReturnPassage";
+    public static int ChartStars => PlayerPrefs.GetInt(ChartKey);
+    public static bool Stories
+    {
+        get => PlayerPrefs.GetInt("TidalRush.Stories", 1) != 0;
+        set
+        {
+            PlayerPrefs.SetInt("TidalRush.Stories", value ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+    }
+
+    // Freeze legacy inference before either route can open a new stop.
+    public static void Migrate()
+    {
+        if (!PlayerPrefs.HasKey(LegacyWins))
+            PlayerPrefs.SetInt(LegacyWins, Mathf.Min(14, GetUnlockedLevel() - 1));
+        if (LevelCatalog.Instance.Count > 15 && GetMatchingStars(15) > 0 && GetUnlockedLevel() == 15)
+        {
+            PlayerPrefs.SetInt(Notice, 1);
+            PlayerPrefs.SetInt(UnlockedLevelKey, 16);
+        }
+        PlayerPrefs.Save();
+    }
+
+    public static bool NewWaters => PlayerPrefs.GetInt(Notice) == 1;
+
+    public static void DismissNotice()
+    {
+        PlayerPrefs.DeleteKey(Notice);
+        PlayerPrefs.Save();
+    }
+
+    public static bool Cleared(int stop) => GetBestStars(stop) > 0 ||
+        stop <= PlayerPrefs.GetInt(LegacyWins, Mathf.Min(14, GetUnlockedLevel() - 1));
+
+    public static void RecordChart(int previews, int mistakes)
+    {
+        if (GetUnlockedLevel() < 8 || previews < 0 || mistakes < 0) return;
+        Migrate();
+        int stars = previews > 1 ? 1 : previews == 0 && mistakes == 0 ? 3 : 2;
+        PlayerPrefs.SetInt(ChartKey, Mathf.Max(ChartStars, stars));
+        if (GetUnlockedLevel() == 8)
+        {
+            PlayerPrefs.SetInt(UnlockedLevelKey, 9);
+            LevelSelection.ReturnAfterUnlock(9);
+        }
+        PlayerPrefs.Save();
+    }
+
+    public static int GetMatchingStars(int level) => PlayerPrefs.GetInt(BestStarsKeyPrefix + level);
+    private static string Flags(int level) => "TidalRush.Stop." + VoyageRoute.At(level).Id;
+    public const int Read = 1, Played = 2, Distinction = 4, Seen = 8;
+    public static bool Has(int level, int flag) => (PlayerPrefs.GetInt(Flags(level)) & flag) != 0;
+
+    public static void Mark(int level, int flag)
+    {
+        string key = Flags(level);
+        PlayerPrefs.SetInt(key, PlayerPrefs.GetInt(key) | flag);
+        PlayerPrefs.Save();
+    }
+
     // A perfect run uses zero replays. Missing records have no stamp yet.
     public static int EchoBest => PlayerPrefs.GetInt(EchoBestKey, -1);
 
@@ -56,6 +123,7 @@ public static class ProgressData
 
     public static ProgressSummary GetSummary()
     {
+        Migrate();
         return new ProgressSummary(LevelCatalog.Instance.Count, GetUnlockedLevel(), GetBestStars);
     }
 
@@ -66,6 +134,7 @@ public static class ProgressData
 
     public static void SetUnlockedLevelIfHigher(int newlyUnlockedLevel)
     {
+        Migrate();
         newlyUnlockedLevel = Mathf.Min(newlyUnlockedLevel, LevelCatalog.Instance.Count);
         if (newlyUnlockedLevel <= GetUnlockedLevel())
         {
@@ -78,12 +147,12 @@ public static class ProgressData
 
     public static int GetBestStars(int level)
     {
-        return PlayerPrefs.GetInt(BestStarsKeyPrefix + level, 0);
+        return level == 8 ? Mathf.Max(ChartStars, GetMatchingStars(level)) : GetMatchingStars(level);
     }
 
     public static void SetBestStarsIfHigher(int level, int stars)
     {
-        if (stars <= GetBestStars(level))
+        if (stars <= GetMatchingStars(level))
         {
             return;
         }
@@ -144,7 +213,8 @@ public static class ProgressData
         LevelData data = LevelCatalog.Instance.GetLevel(level);
         int pairs = data.columns * data.rows / 2;
         // Older saves already prove a full match count for every completed level.
-        if (level < GetUnlockedLevel() || GetBestStars(level) > 0) return pairs;
+        if (level <= PlayerPrefs.GetInt(LegacyWins, Mathf.Min(14, GetUnlockedLevel() - 1)) ||
+            GetMatchingStars(level) > 0) return pairs;
 
         string key = BestMatchesKeyPrefix + level;
         int best = Mathf.Clamp(PlayerPrefs.GetInt(key, 0), 0, pairs);
@@ -162,9 +232,13 @@ public static class ProgressData
         int levelCount = LevelCatalog.Instance.Count;
         PlayerPrefs.SetInt(UnlockedLevelKey, 1);
         PlayerPrefs.DeleteKey(EchoBestKey);
+        PlayerPrefs.DeleteKey(ChartKey);
+        PlayerPrefs.DeleteKey(Notice);
+        PlayerPrefs.SetInt(LegacyWins, 0);
 
         for (int level = 1; level <= levelCount; level++)
         {
+            PlayerPrefs.DeleteKey(Flags(level));
             PlayerPrefs.DeleteKey(BestStarsKeyPrefix + level);
             PlayerPrefs.DeleteKey(BestTimeSecondsKeyPrefix + level);
             PlayerPrefs.DeleteKey(LegacyTimeKeyPrefix + level);

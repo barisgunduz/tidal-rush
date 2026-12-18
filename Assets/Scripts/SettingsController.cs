@@ -46,6 +46,9 @@ public class SettingsController : MonoBehaviour
     {
         // Reset clears the selection but must preserve the destination of Back.
         openedFromMap = LevelSelection.MapScrollPosition.HasValue;
+        foreach (var label in resetProgressConfirmPanel.GetComponentsInChildren<TextMeshProUGUI>(true))
+            if (label.text.StartsWith("This will restart"))
+                label.text = "Clear levels, records, stamps and pages?";
         if (backButton != null)
         {
             backButton.onClick.AddListener(OnBackClicked);

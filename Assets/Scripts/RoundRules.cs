@@ -4,10 +4,7 @@ public static class RoundRules
 {
     public static int GetHintAllowanceForLevel(int level)
     {
-        if (level <= 3) return 3;
-        // Give an extra demonstration when a new rotation first appears.
-        if (level <= 6 || level == 11 || level == 13) return 2;
-        return 1;
+        return VoyageRoute.At(level).Hints;
     }
 
     // A fresh deal requires exploration even with perfect recall.

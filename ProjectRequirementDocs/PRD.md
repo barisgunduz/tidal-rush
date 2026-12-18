@@ -6,13 +6,13 @@ The project aims to deliver a polished iOS game and document a repeatable Unity 
 
 ## Reading this document
 
-The round rules, level table, save behavior and navigation below describe the stage 9 candidate build. The [active roadmap](ROADMAP.md) defines delivery order. The [voyage design](VOYAGE.md) defines the planned experience and experiment parameters.
+The round rules, level table, save behavior and navigation below describe the stage 10 candidate build. The [active roadmap](ROADMAP.md) defines delivery order. The [voyage design](VOYAGE.md) defines the planned experience and experiment parameters.
 
 ## Current round rules
 
 Cards scale as one grid inside the camera viewport and device safe area. Resizing preserves the current deal. Menu controls, gameplay controls and result panels stay inside the safe area. Backgrounds cover the full screen.
 
-1. Start a round with shuffled, face-down cards and a stationary clock. The first accepted flip or successful hint starts timing. Levels 11 through 15 remind the player to match direction before the first action. Tap or click two cards to make one move.
+1. Start with a stationary clock. A preview or highlighted pair closes before input opens. The first accepted flip or successful hint starts timing. Rotations begin at level 11. Tap or click two cards to make one move.
 2. A pair must share both symbol and orientation. Matches remain visible. A mismatch locks input for 0.7 seconds before the cards turn back over.
 3. A hint reveals a random face-down pair for 1.5 seconds without adding a move. The timer keeps running. Retry restores the level's full hint allowance.
 4. Pause freezes the countdown, card animations, hint duration and mismatch delay. It blocks card selection. Suspending an active round opens Pause. Resume continues from the same point. The final five seconds turn orange and add exclamation marks. The clock pulses unless Reduce Motion is enabled.
@@ -21,7 +21,7 @@ Cards scale as one grid inside the camera viewport and device safe area. Resizin
 
 ## First buoy
 
-After level 3, Mira's lantern and LOGBOOK open Lighthouse Echo on the map. PLAY remains available. SAIL ON returns to the same map position. After one practice tap, repeat the growing pattern of three to six lanterns. Each lantern has a shape, number and optional tone. The SFX preference controls tones. Music remains quieter during the encounter. Slow replay is available after a mistake or during recall. Pause preserves the current signal.
+After level 3, Mira's lantern opens Lighthouse Echo and LOGBOOK opens the journal on the map. PLAY remains available. SAIL ON returns to the same map position. After one practice tap, repeat the growing pattern of three to six lanterns. Each lantern has a shape, number and optional tone. The SFX preference controls tones. Music remains quieter during the encounter. Slow replay is available after a mistake or during recall. Pause preserves the current signal.
 
 Completing all four sequences earns the harbor stamp. The lowest replay count is stored in TidalRush.LighthouseEcho.BestReplays. Zero is perfect. An absent key means the stamp is unearned. Reset Progress clears the stamp. The encounter never changes stars or level unlocks.
 
@@ -46,6 +46,23 @@ Completing all four sequences earns the harbor stamp. The lowest replay count is
 | 13 | 65 | 5 × 6 | 15 | 2 | 0°, 90°, 180°, 270° |
 | 14 | 75 | 6 × 6 | 18 | 1 | 0°, 90°, 180°, 270° |
 | 15 | 95 | 6 × 7 | 21 | 1 | 0°, 90°, 180°, 270° |
+| 16 | 36 | 4 × 3 | 6 | 2 | 0° |
+| 17 | 42 | 4 × 4 | 8 | 2 | 0° |
+| 18 | 52 | 4 × 5 | 10 | 2 | 0°, 180° |
+| 19 | 38 | 4 × 4 | 8 | 1 | 0°, 180° |
+| 20 | 48 | 4 × 5 | 10 | 1 | 0°, 180° |
+| 21 | 32 | 4 × 3 | 6 | 2 | 0°, 180° |
+| 22 | 50 | 4 × 5 | 10 | 2 | 0°, 180° |
+| 23 | 55 | 4 × 6 | 12 | 1 | 0°, 180° |
+| 24 | 40 | 4 × 4 | 8 | 2 | 0°, 90°, 180°, 270° |
+| 25 | 68 | 5 × 6 | 15 | 2 | 0°, 90°, 180°, 270° |
+| 26 | 39 | 4 × 4 | 8 | 2 | 0°, 90°, 180°, 270° |
+| 27 | 65 | 5 × 6 | 15 | 2 | 0°, 90°, 180°, 270° |
+| 28 | 80 | 6 × 6 | 18 | 1 | 0°, 90°, 180°, 270° |
+| 29 | 48 | 4 × 5 | 10 | 2 | 0°, 90°, 180°, 270° |
+| 30 | 95 | 6 × 7 | 21 | 1 | 0°, 90°, 180°, 270° |
+
+[VoyageRoute](../Assets/Scripts/VoyageRoute.cs) defines stable IDs, goals and regional endings. Each passage visits three regions in five-stop chapters. Practice is untimed and unranked. At stop 8 either matching or Chart the Channel opens 9. Keep the better star result for the stop. The chart awards three for a clean crossing, two with at most one extra preview and one otherwise. It never writes matching records.
 
 ## Stars and local progress
 
@@ -67,13 +84,13 @@ Elapsed time accumulates from the first action to the final match independently 
 
 ## Progress totals
 
-Count each level's best stars once. A replay that raises a rating from two to three adds one star. Maximum stars equal the catalog size multiplied by three, currently 45. No separate totals are saved.
+Count each level's best stars once. A replay that raises a rating from two to three adds one star. Maximum stars equal the catalog size multiplied by three, currently 90. No separate totals are saved.
 
-Completion percentage is the number of completed levels divided by the catalog size, multiplied by 100. Each level before the highest unlocked level counts as complete because unlocks are sequential. Missing star records contribute zero stars. The highest unlocked level counts as complete once it has a winning star rating. Unlocking level 15 alone gives 14 of 15 completions. Winning it gives 100% completion even with fewer than 45 stars.
+Completion percentage is the number of completed levels divided by the catalog size, multiplied by 100. Each level before the highest unlocked level counts as complete because unlocks are sequential. Missing star records contribute zero stars. The highest unlocked level counts as complete once it has a winning star rating. Unlocking level 30 alone gives 29 of 30 completions. Winning it gives 100% completion even with fewer than 90 stars.
 
 ## Current navigation
 
-MainMenu shows PLAY at level 1 and CONTINUE after unlocking level 2. Both clear any pending level selection and open LevelMap. A win unlocks the next level up to level 15. The win panel shows the round result. CONTINUE and LEVEL MAP return to the map. When a new level opens, its lock shrinks, the path lights up and the ring pulses once. The final win shows GAME COMPLETE, total stars and a choice of LEVEL MAP or MAIN MENU. A loss shows the level, pairs left, matches found, best matches and moves. RETRY immediately shuffles the same board with a fresh clock and hints. LEVEL MAP and BACK TO MENU remain available. LEVEL MAP focuses the attempted level and offers RETRY for that board. Previous wins, stars and unlocks are preserved.
+MainMenu shows PLAY at level 1 and CONTINUE after unlocking level 2. Both clear any pending level selection and open LevelMap. A win unlocks the next level up to level 30. The win panel shows the round result. CONTINUE and LEVEL MAP return to the map. When a new level opens, its lock shrinks, the path lights up and the ring pulses once. The final win shows GAME COMPLETE, total stars and a choice of LEVEL MAP or MAIN MENU. A loss shows the level, pairs left, matches found, best matches and moves. RETRY immediately shuffles the same board with a fresh clock and hints. LEVEL MAP and BACK TO MENU remain available. LEVEL MAP focuses the attempted level and offers RETRY for that board. Previous wins, stars and unlocks are preserved.
 
 LevelMap normally focuses the highest unlocked level within the scroll limits. A teal route connects unlocked levels. Gray segments lead to locked levels. Completed nodes show a check and their best stars. A white ring and a teal CURRENT marker identify the selected level, including a previously completed level selected for retry. After the final win the map focuses the last node, shows its check and hides the marker. Tapping an unlocked node starts that board without changing the highest unlocked level. PLAY starts the highest unlocked board.
 
@@ -83,15 +100,15 @@ The [level map](Screenshots/SS7%20-%20Level%20Map.png) is available from both re
 
 | Event | Expected map behavior |
 |---|---|
-| First visit | Focus level 1. Show all 15 levels in order along a scrollable path. Lock levels 2 through 15. |
+| First visit | Focus level 1. Show all 30 levels in order along a scrollable path. Lock levels 2 through 30. |
 | Returning player | Focus the highest unlocked level. Show saved best stars, completed levels and locked nodes. Allow selection of any unlocked level. |
 | First win at the current frontier | Save the result, reveal stars on the completed node, light the path and animate the next unlock. Focus the new level and offer PLAY. |
 | Timeout | Offer direct retry or focus the attempted level on map return. Preserve all previous stars and unlocks. |
 | Replay | Keep the selection separate from the highest unlocked level. Update only improved records. Do not repeat an unlock animation for an already open level. |
-| Final win | Show completion and total stars out of 45. Return to the completed map with replay and menu access. Never unlock level 16 or automatically restart level 15. |
+| Final win | Show completion and total stars out of 90. Return to the completed map with replay and menu access. Never unlock level 31 or automatically restart level 30. |
 | Return from Settings | The back arrow restores the source screen, including map scroll position and retry selection. BACK TO MENU always opens MainMenu. After reset, focus level 1 and clear previous results. |
 
-Opening level 15 and completing it are separate milestones. A saved win on level 15 establishes completion. For example, with level 10 unlocked, replaying level 3 must leave levels 1 through 10 available even after a restart.
+Opening level 15 and completing it are separate milestones. A saved win on level 15 unlocks level 16 and retains the first voyage seal. For example, with level 10 unlocked, replaying level 3 must leave levels 1 through 10 available even after a restart.
 
 The win panel shows personal records. Their presentation on the map is planned.
 

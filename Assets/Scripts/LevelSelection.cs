@@ -4,6 +4,7 @@ using UnityEngine;
 public static class LevelSelection
 {
     private static int? pendingLevel;
+    public static bool Practice { get; private set; }
     private static int? pendingRetry;
     private static int? pendingUnlock;
     public static float? MapScrollPosition { get; private set; }
@@ -41,7 +42,7 @@ public static class LevelSelection
         return retry >= 1 && retry <= ProgressData.GetUnlockedLevel() ? retry : null;
     }
 
-    public static bool TrySelect(int level)
+    public static bool TrySelect(int level, bool practice = false)
     {
         if (level < 1 || level > ProgressData.GetUnlockedLevel())
         {
@@ -49,6 +50,7 @@ public static class LevelSelection
             return false;
         }
 
+        Practice = practice;
         pendingLevel = level;
         return true;
     }
@@ -65,6 +67,7 @@ public static class LevelSelection
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void Clear()
     {
+        Practice = false;
         pendingLevel = null;
         pendingRetry = null;
         pendingUnlock = null;

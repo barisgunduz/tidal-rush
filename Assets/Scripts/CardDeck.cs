@@ -11,7 +11,7 @@ public static class CardDeck
     public static List<(int icon, int rotation)> Deal(int level, int pairCount)
     {
         var pool = new List<(int icon, int rotation)>();
-        int step = level < 11 ? 360 : level < 13 ? 180 : 90;
+        int step = VoyageRoute.At(level).Step;
         for (int icon = 0; icon < IconCount; icon++)
         {
             // These silhouettes overlap heavily after a half turn on small cards.
