@@ -8,6 +8,8 @@ The current 30-level build includes Rush, an offline logbook and two voyages thr
 
 Open **COLLECTION** on the map to preview and equip backs, see harbor badges or browse records. Unlock new backs at 15, 35, 60 and 90 stars. Equipping a back never spends stars.
 
+Choose **Settings** then **How to Play** for nine untimed exercises. Turn tips and map invitations on or off there. Skipping the first practice pair takes you straight to level 1.
+
 - **Settings > Reduce Motion** keeps the sea still and replaces flips, pulses and transitions with immediate feedback. Pair marks and time warnings remain visible. See the [stage 8 screen comparison](ProjectRequirementDocs/Stage8/README.md).
 
 The launch plan keeps the whole voyage free and offline. A later optional collection of visual themes would fund new content without changing the odds, time budget or access to the ending.

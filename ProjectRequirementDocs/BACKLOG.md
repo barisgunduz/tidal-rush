@@ -30,7 +30,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 
 ## Session checkpoint
 
-**18 December 2026.** Stage 11 collections and records are implemented. See the [Editor review](STAGE11.md) and [volunteer study plan](ARTIST_PACK_STUDY.md).
+**18 December 2026.** Stage 12 guidance and help are implemented. See [screen review and open player checks](STAGE12.md).
 
 | Stage | Implemented |
 |---|---|
@@ -41,6 +41,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 | 9 | Three music loops, 14 cues and optional vibration. All 15 boards and Echo were completed muted in Play Mode. The [audio report](AUDIO.md) covers interruptions and restoration of 65 saved fields. |
 | 10 | Two passages through three regions, practice, 30 stops, 90 stars, Chart the Channel, the stop 8 fork and offline pages. |
 | 11 | Five card backs, six port badges, harbor pennants, equipment and records. No commerce in the game. |
+| 12 | Untimed first pair, optional one-time tips, nine replayable lessons and map invitation preferences. |
 
 ### Open checks
 
@@ -52,7 +53,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 
 1. Complete editorial and player review of the stage 10 candidate before final balancing.
 2. Stage 11. Run the voluntary concept study outside the game before deciding on V1.1.
-3. Stage 12. Add contextual teaching, replayable help and encounter preferences.
+3. Stage 12.3. Observe new and returning players, including reduced motion and muted sessions.
 4. Stage 13. Validate the catalog, saves, accessibility and performance on real iOS devices.
 5. Stage 14. Prepare the signed build, TestFlight testing, store assets and submission.
 6. After launch. Evaluate daily charts, Harbor Shift, cosmetic packs, untimed exploration and endless expeditions. See the [roadmap](ROADMAP.md) for decision criteria.

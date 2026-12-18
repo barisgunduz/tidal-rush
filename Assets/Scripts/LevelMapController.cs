@@ -144,7 +144,14 @@ public sealed class LevelMapController : MonoBehaviour
 
     private void PlayLevel(int level)
     {
-        if (!leavingMap && !book.Choose(level)) Launch(level, false);
+        if (leavingMap) return;
+        if (level == 1 && ProgressData.NeedsIntro)
+        {
+            mapScroll.StopMovement();
+            gameObject.AddComponent<PlayGuide>().Show(safeArea, backButton, () => Launch(1, false));
+            return;
+        }
+        if (!book.Choose(level)) Launch(level, false);
     }
 
     private void Launch(int level, bool practice)

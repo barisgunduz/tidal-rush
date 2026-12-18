@@ -599,6 +599,8 @@ public class GameManager : MonoBehaviour
                     feedback = Cue.Rush;
                 }
                 UpdateRush();
+                if (feedback == Cue.Rush && ProgressData.TakeTip(ProgressData.FirstRush))
+                    startPrompt.text = "Three clean pairs earned 2s";
             }
             UpdateUI();
             if (matchCount < pairCount) VoyageAudio.Play(feedback);
@@ -610,6 +612,8 @@ public class GameManager : MonoBehaviour
             UpdateUI();
             streak = 0;
             UpdateRush();
+            if (!practice && ProgressData.TakeTip(ProgressData.FirstMiss))
+                startPrompt.text = "Miss. Cards stay in the same spots.";
             VoyageAudio.Play(Cue.Miss);
             yield return new WaitForSeconds(mismatchFlipBackDelay);
             a.FlipFaceDown();

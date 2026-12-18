@@ -6,7 +6,13 @@ The project aims to deliver a polished iOS game and document a repeatable Unity 
 
 ## Reading this document
 
-The round rules, level table, save behavior and navigation below describe the stage 11 candidate build. The [active roadmap](ROADMAP.md) defines delivery order. The [voyage design](VOYAGE.md) defines the planned experience and experiment parameters.
+The round rules, level table, save behavior and navigation below describe the stage 12 candidate build. The [active roadmap](ROADMAP.md) defines delivery order. The [voyage design](VOYAGE.md) defines the planned experience and experiment parameters.
+
+## First session and help
+
+Starting stop 1 from a fresh map offers an untimed practice pair. SKIP TIPS goes directly to the board and disables tips. Completing the pair and choosing PLAY LEVEL 1 dismisses the introduction permanently. Experienced saves beyond stop 1 bypass it. The first actual mismatch and first Rush can replace the existing status line once each. These messages never pause the round or block taps.
+
+Settings opens HOW TO PLAY. The nine exercises run separately from ranked boards and never award progress. Tips controls automatic guidance. Encounters shares the logbook map preference, so hiding invitations preserves journal access and the stop 8 route choice. Reset Progress retains learning preferences and completed guidance. Manual practice remains available.
 
 ## Current round rules
 

@@ -77,6 +77,8 @@ public class SettingsController : MonoBehaviour
             VoyageMotion.Reduced, VoyageMotion.SetReduced);
         AddPreference("Vibration", -552, "VIBRATION", "On supported phones",
             SoundSettings.HapticsEnabled, SoundSettings.SetHapticsEnabled);
+        gameObject.AddComponent<PlayGuide>().BindSettings(
+            (RectTransform)musicToggle.transform.parent.parent, backToMenuButton);
 
         if (resetProgressButton != null)
         {

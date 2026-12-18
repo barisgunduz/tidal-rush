@@ -66,8 +66,10 @@ The [collection review](STAGE11.md) covers Editor checks. The [artist pack study
 
 ## Stage 12. First session and accessibility
 
-- [ ] 12.1 Refine the first two taps, first mismatch and first Rush using contextual guidance. Let returning players bypass guidance.
-- [ ] 12.2 Teach each new rule in one practice example. Add a replayable help page and an encounters toggle.
+See [screen review and observer sheet](STAGE12.md). Scripted checks passed for both preference configurations. Volunteer sessions remain open.
+
+- [x] 12.1 Refine the first two taps, first mismatch and first Rush using contextual guidance. Let returning players bypass guidance.
+- [x] 12.2 Teach each new rule in one practice example. Add a replayable help page and an encounters toggle.
 - [ ] 12.3 Test with new and returning players, including players using reduced motion or sound off. Remove interruptions that obscure the next action.
 
 ## Stage 13. Validation and release decision

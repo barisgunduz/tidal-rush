@@ -50,6 +50,33 @@ public static class ProgressData
     private const string LegacyWins = "TidalRush.LegacyWins";
     private const string ChartKey = "TidalRush.Chart.v1.Stars";
     private const string Notice = "TidalRush.ReturnPassage";
+    private const string GuidanceKey = "TidalRush.Guidance.v1";
+    private const string TipsKey = "TidalRush.Tips";
+    public const int Intro = 1, FirstMiss = 2, FirstRush = 4;
+
+    // A returning player can opt in to tips without replaying the introduction.
+    public static bool Tips
+    {
+        get => PlayerPrefs.GetInt(TipsKey, GetUnlockedLevel() == 1 ? 1 : 0) != 0;
+        set
+        {
+            PlayerPrefs.SetInt(TipsKey, value ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+    }
+
+    public static bool NeedsIntro => GetUnlockedLevel() == 1 && Tips &&
+        (PlayerPrefs.GetInt(GuidanceKey) & Intro) == 0;
+
+    public static bool TakeTip(int flag)
+    {
+        int seen = PlayerPrefs.GetInt(GuidanceKey);
+        if ((seen & flag) != 0 || !Tips) return false;
+        PlayerPrefs.SetInt(GuidanceKey, seen | flag);
+        PlayerPrefs.SetInt(TipsKey, 1);
+        PlayerPrefs.Save();
+        return true;
+    }
     private const string BackKey = "TidalRush.EquippedBack";
     private const string EarnedKey = "TidalRush.EarnedBacks";
 
