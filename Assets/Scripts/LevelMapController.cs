@@ -26,15 +26,16 @@ public sealed class LevelMapController : MonoBehaviour
     private bool leavingMap;
     private int selectedLevel;
     private VoyageBook book;
+    private AspectRatioFitter lighthouse;
 
     private void Start()
     {
+        lighthouse = transform.Find("Lighthouse").GetComponent<AspectRatioFitter>();
+        lighthouse.enabled = false;
         FitSafeArea();
-        SettingsGlyph.Attach(settingsButton.transform.Find("Icon").GetComponent<Image>());
-        VoyageMotion.Enter(this, safeArea.gameObject);
-        VoyageMotion.AddSea(safeArea);
         ProgressSummary progress = ProgressData.GetSummary();
-        starCount.text = $"{progress.TotalStars}<color=#8B93A7> / {progress.MaxStars}</color>";
+        ConfigureHeader(progress);
+        VoyageMotion.Enter(this, safeArea.gameObject);
         mapScroll = mapContent.GetComponentInParent<ScrollRect>();
         int unlockedLevel = ProgressData.GetUnlockedLevel();
         int? retry = LevelSelection.ConsumeRetry();
@@ -42,10 +43,7 @@ public sealed class LevelMapController : MonoBehaviour
         float? scrollPosition = LevelSelection.MapScrollPosition;
         LevelSelection.Clear();
         selectedLevel = retry ?? unlockedLevel;
-        if (retry.HasValue)
-        {
-            playButton.GetComponent<ButtonContent>().SetContent(retryIcon, "RETRY");
-        }
+        ConfigureNavigation(retry.HasValue);
 
         bool showMarker = retry.HasValue || ProgressData.GetBestStars(unlockedLevel) == 0;
         LevelRouteGraphic route = CreateLevelNodes(progress.LevelCount, unlockedLevel, showMarker);
@@ -84,6 +82,46 @@ public sealed class LevelMapController : MonoBehaviour
             SceneManager.LoadScene("Settings");
         });
         playButton.onClick.AddListener(() => PlayLevel(selectedLevel));
+    }
+
+    private void ConfigureNavigation(bool retry)
+    {
+        var back = backButton.GetComponent<ButtonContent>();
+        var play = playButton.GetComponent<ButtonContent>();
+        if (retry) play.SetContent(retryIcon, "RETRY");
+
+        // Journal controls clone this button and replace its text over a solid fill.
+        // Keep the light ink local to the map's transparent frame.
+        play.Label.text = $"<color=#E8ECF4>{play.Label.text}</color>";
+        LayoutNavigationButton(back, Vector2.left);
+        LayoutNavigationButton(play, Vector2.right);
+    }
+
+    private static void LayoutNavigationButton(ButtonContent content, Vector2 iconSide)
+    {
+        // The arrow, triangle and retry sprites include transparent padding.
+        content.Label.fontSize = 38;
+        content.Label.rectTransform.anchoredPosition = -iconSide * 26;
+        content.Icon.rectTransform.sizeDelta = new Vector2(56, 56);
+        content.Icon.rectTransform.anchoredPosition = iconSide * (content.Label.preferredWidth * 0.5f + 12);
+    }
+
+    private void ConfigureHeader(ProgressSummary progress)
+    {
+        var header = safeArea.Find("Header");
+        var anchor = (RectTransform)header.Find("Anchor");
+        anchor.sizeDelta = new Vector2(64, 64);
+        var wordmark = header.Find("Wordmark").GetComponent<TextMeshProUGUI>();
+        wordmark.fontSize = 50;
+        SettingsGlyph.Attach(settingsButton.transform.Find("Icon").GetComponent<Image>());
+
+        // Center the star and label together for both single and double digit totals.
+        var star = (RectTransform)starCount.transform.parent.Find("Star");
+        starCount.fontSize = 36;
+        starCount.text = $"{progress.TotalStars}<color=#8B93A7> / {progress.MaxStars}</color>";
+        const float gap = 10;
+        star.anchoredPosition = Vector2.left * ((starCount.preferredWidth + gap) * 0.5f);
+        starCount.rectTransform.anchoredPosition = Vector2.right * ((star.rect.width + gap) * 0.5f);
     }
 
     private LevelRouteGraphic CreateLevelNodes(int levelCount, int unlockedLevel, bool showMarker)
@@ -183,5 +221,18 @@ public sealed class LevelMapController : MonoBehaviour
         lastScreenSize = new Vector2Int(Screen.width, Screen.height);
         safeArea.anchorMin = lastSafeArea.min / (Vector2)lastScreenSize;
         safeArea.anchorMax = lastSafeArea.max / (Vector2)lastScreenSize;
+
+        // Frame the shared artwork around the lens at its SS7 position.
+        // Coordinates are measured from the lower left of each image.
+        Vector2 lens = new Vector2(821f / 941, 1 - 448f / 1672);
+        Vector2 target = new Vector2(858f / 941, 1 - 288f / 1672);
+        Rect viewport = GetComponent<Canvas>().worldCamera.pixelRect;
+        float relativeWidth = lighthouse.aspectRatio * viewport.height / viewport.width;
+        float height = Mathf.Max(target.y / lens.y, target.x / (lens.x * relativeWidth));
+        Vector2 size = new Vector2(height * relativeWidth, height);
+        var background = (RectTransform)lighthouse.transform;
+        background.anchorMin = target - Vector2.Scale(lens, size);
+        background.anchorMax = background.anchorMin + size;
+        background.offsetMin = background.offsetMax = Vector2.zero;
     }
 }

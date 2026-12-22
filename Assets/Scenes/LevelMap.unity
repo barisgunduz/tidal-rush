@@ -269,7 +269,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4149021559044897680, guid: 82a75e789dcb2f9468863696947e3bc9, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 4294241512
+      value: 4280292367
       objectReference: {fileID: 0}
     - target: {fileID: 4149021559044897680, guid: 82a75e789dcb2f9468863696947e3bc9, type: 3}
       propertyPath: m_TextStyleHashCode

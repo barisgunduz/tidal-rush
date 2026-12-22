@@ -27,7 +27,22 @@ public sealed class LevelNodeUI : MonoBehaviour, ICanvasRaycastFilter
     {
         unlockedRingColor = ring.color;
         unlockedLabelColor = levelLabel.color;
+        LayoutContents();
         GetComponent<Button>().onClick.AddListener(SelectLevel);
+    }
+
+    private void LayoutContents()
+    {
+        // Keep the 136-unit touch circle fixed while positioning the badges on its rim.
+        var padlock = (RectTransform)lockIcon.transform;
+        padlock.sizeDelta = new Vector2(48, 48);
+        padlock.anchoredPosition = Vector2.up * 8;
+        ((RectTransform)completionBadge.transform).sizeDelta = new Vector2(42, 42);
+
+        levelLabel.fontSize = 54;
+        levelLabel.rectTransform.anchoredPosition = Vector2.up * 10;
+        foreach (Image star in stars)
+            star.rectTransform.sizeDelta = new Vector2(24, 24);
     }
 
     public void Bind(int levelNumber, int bestStars, int unlockedLevel, bool current, Action<int> selectLevel)
@@ -42,8 +57,9 @@ public sealed class LevelNodeUI : MonoBehaviour, ICanvasRaycastFilter
         completionBadge.SetActive(completed);
         currentMarker.SetActive(current);
         nodeGlow.gameObject.SetActive(unlocked);
+        nodeGlow.rectTransform.sizeDelta = Vector2.one * (current ? 260 : 224);
         Color glow = unlockedRingColor;
-        glow.a = current ? 0.32f : 0.16f;
+        glow.a = current ? 0.38f : 0.16f;
         nodeGlow.color = glow;
         ring.color = current ? unlockedLabelColor : unlocked ? unlockedRingColor : LockedColor;
         levelLabel.color = unlocked ? unlockedLabelColor : LockedColor;
