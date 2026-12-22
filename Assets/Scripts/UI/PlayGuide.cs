@@ -31,7 +31,7 @@ public sealed class PlayGuide : JournalView
     public void BindSettings(RectTransform area, Button button)
     {
         headingFont = button.GetComponent<ButtonContent>().Label.font;
-        var help = Rect(area,"HowToPlay",254,110,340,746);
+        var help = Rect(area,"HowToPlay",254,110,302,742);
         Label(help,"HOW TO PLAY",0,31,254).color = Teal;
         Tap(help,() => Show(area,button,null));
     }
@@ -57,7 +57,9 @@ public sealed class PlayGuide : JournalView
     {
         if (!panel) return;
         panel.position = safe.TransformPoint(safe.rect.center);
-        panel.localScale = Vector3.one * Mathf.Min(1,safe.rect.width/940,safe.rect.height/1360);
+        // The guide is a sibling of the safe area, so it does not inherit its scale.
+        Vector2 available = Vector2.Scale(safe.rect.size, safe.localScale);
+        panel.localScale = Vector3.one * Mathf.Min(1f, Mathf.Min(available.x / 940f, available.y / 1360f));
     }
 
     private void Close()

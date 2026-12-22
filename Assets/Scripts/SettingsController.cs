@@ -23,6 +23,12 @@ public class SettingsController : MonoBehaviour
     [SerializeField] private RectTransform musicToggleHandle;
     [SerializeField] private TextMeshProUGUI musicOnOffText;
 
+    [Header("Motion and Touch")]
+    [SerializeField] private Toggle reduceMotionToggle;
+    [SerializeField] private TextMeshProUGUI reduceMotionOnOffText;
+    [SerializeField] private Toggle vibrationToggle;
+    [SerializeField] private TextMeshProUGUI vibrationOnOffText;
+
     [Header("Reset Progress")]
     [SerializeField] private Button resetProgressButton;
     [SerializeField] private GameObject resetProgressConfirmPanel;
@@ -72,13 +78,13 @@ public class SettingsController : MonoBehaviour
 
         SetupToggle(musicToggle, musicToggleTrack, musicToggleHandle, musicOnOffText,
             SoundSettings.IsMusicEnabled(), SoundSettings.SetMusicEnabled);
-        VoyageMotion.Enter(this, musicToggle.transform.parent.parent.gameObject);
-        AddPreference("ReduceMotion", -408, "REDUCE MOTION", "Limit moving effects",
+        SetupPreference(reduceMotionToggle, reduceMotionOnOffText,
             VoyageMotion.Reduced, VoyageMotion.SetReduced);
-        AddPreference("Vibration", -552, "VIBRATION", "On supported phones",
+        SetupPreference(vibrationToggle, vibrationOnOffText,
             SoundSettings.HapticsEnabled, SoundSettings.SetHapticsEnabled);
-        gameObject.AddComponent<PlayGuide>().BindSettings(
-            (RectTransform)musicToggle.transform.parent.parent, backToMenuButton);
+        var safeArea = (RectTransform)backToMenuButton.transform.parent;
+        VoyageMotion.Enter(this, safeArea.gameObject);
+        gameObject.AddComponent<PlayGuide>().BindSettings(safeArea, backToMenuButton);
 
         if (resetProgressButton != null)
         {
@@ -114,24 +120,9 @@ public class SettingsController : MonoBehaviour
         HideQuitConfirm();
     }
 
-    private void AddPreference(string id, float y, string title, string description,
+    private void SetupPreference(Toggle toggle, TextMeshProUGUI state,
         bool enabledAtStart, System.Action<bool> save)
     {
-        var audio = musicToggle.transform.parent;
-        var safeArea = audio.parent;
-        // Reuse the same toggle and type as the audio rows outside the audio panel.
-        var toggle = Instantiate(musicToggle, safeArea);
-        toggle.name = id;
-        toggle.onValueChanged = new Toggle.ToggleEvent();
-        ((RectTransform)toggle.transform).anchoredPosition = new Vector2(300, y);
-        var state = Instantiate(musicOnOffText, safeArea);
-        state.rectTransform.anchoredPosition = new Vector2(300, y - 50);
-        var label = Instantiate(audio.Find("MusicLabel").GetComponent<TextMeshProUGUI>(), safeArea);
-        label.text = title;
-        label.rectTransform.anchoredPosition = new Vector2(-192, y);
-        var detail = Instantiate(audio.Find("MusicSubtext").GetComponent<TextMeshProUGUI>(), safeArea);
-        detail.text = description;
-        detail.rectTransform.anchoredPosition = new Vector2(-192, y - 40);
         SetupToggle(toggle, toggle.transform.Find("Track").GetComponent<Image>(),
             (RectTransform)toggle.transform.Find("Handle"),
             state, enabledAtStart, save);

@@ -905,6 +905,7 @@ public class GameManager : MonoBehaviour
         if (practice)
         {
             continueButton.GetComponent<ButtonContent>().Label.text = "LEVEL MAP";
+            levelMapLink.gameObject.SetActive(false);
         }
         else if (currentLevel == LevelCatalog.Instance.Count)
         {
