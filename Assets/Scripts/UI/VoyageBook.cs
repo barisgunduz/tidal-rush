@@ -85,6 +85,7 @@ public sealed partial class VoyageBook : JournalView
 
     private void Page(string title, string subtitle, int region, bool harbor = true)
     {
+        HideSea();
         scroll.StopMovement();
         group.interactable = false;
         overlay.gameObject.SetActive(true);
@@ -144,6 +145,7 @@ public sealed partial class VoyageBook : JournalView
     private void Chart()
     {
         panel.gameObject.SetActive(false);
+        HideSea();
         channel.Begin();
     }
 
@@ -177,8 +179,20 @@ public sealed partial class VoyageBook : JournalView
     {
         var p = LogPage.All[index];
         bool found = Includes(p);
+        int available = 0, position = 0;
+        foreach (var entry in LogPage.All)
+        {
+            if (!Includes(entry)) continue;
+            available++;
+            if (entry == p) position = available;
+        }
         Page(found ? p.Title : "Ship's log", found ?
-            $"{p.Type}    /    {VoyageRoute.Regions[p.Region]}    /    {p.Stop}" : "LOGBOOK",p.Region);
+            $"{p.Type}    /    {VoyageRoute.Regions[p.Region]}    /    Stop {p.Stop}" : "LOGBOOK",p.Region);
+        ShowSea(overlay);
+        Color shade = Navy;
+        shade.a = 0.86f;
+        Bar(panel, 860, 302, 90, shade);
+        Bar(panel, 828, 2, 239, Teal);
         if (found)
         {
             ProgressData.Mark(p.Stop, ProgressData.Seen);
@@ -196,14 +210,27 @@ public sealed partial class VoyageBook : JournalView
             else if (ProgressData.Has(p.Stop, ProgressData.Distinction))
                 Label(panel,"Bonus goal complete",-24,30);
         }
-        else Label(panel,"Clear more stops to find pages.",110,34);
-        Link("PREV",-300,-120,() => Browse(-1));
-        Link("NEXT",300,-120,() => Browse(1));
+        else
+        {
+            Label(panel, filter == 0 ? "Clear your first stop to unlock a page." :
+                "No pages in this filter yet.", 134, 36);
+            Label(panel, filter == 0 ? "Return here after the round." :
+                "Tap the filter below to change it.", 58, 31).color = Teal;
+        }
+        if (available > 1)
+        {
+            Link("PREV", -300, -125, () => Browse(-1));
+            Link("NEXT", 300, -125, () => Browse(1));
+        }
         string[] filters = { "All pages","Calm Waters","Deep Current","Storm Tide","Ocean facts","History","On deck" };
-        Link(filters[filter],0,-120,() => { filter = (filter+1)%filters.Length; Browse(0); },320);
+        var selector = Rect(panel, "Filter", 320, 108, 0, -125);
+        Label(selector, found ? $"FILTER    /    {position} of {available}" : "FILTER", 21, 25, 320);
+        Label(selector, filters[filter], -18, 32, 320).color = Teal;
+        Tap(selector, () => { filter = (filter+1)%filters.Length; Browse(0); });
         if (found) Action(expanded ? "SHOW LESS" : "READ PAGE",-241,() => { expanded = !expanded; Draw(); },true);
-        if (echo) Link("LIGHTHOUSE ECHO",-214,-364,() => { Close(); echo.Open(); },420);
-        if (ProgressData.GetUnlockedLevel() >= 8) Link("CHART THE CHANNEL",214,-364,Chart,420);
+        bool chartOpen = ProgressData.GetUnlockedLevel() >= 8;
+        if (echo) Link("LIGHTHOUSE ECHO",chartOpen ? -214 : 0,-364,() => { Close(); echo.Open(); },420);
+        if (chartOpen) Link("CHART THE CHANNEL",214,-364,Chart,420);
         Link(ProgressData.Stories ? "MAP STORIES   ON" : "MAP STORIES   OFF",0,-460,() =>
         {
             ProgressData.Stories = !ProgressData.Stories;

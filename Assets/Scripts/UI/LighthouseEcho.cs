@@ -12,8 +12,7 @@ public sealed class LighthouseEcho : JournalView
     private readonly LanternGraphic[] lights = new LanternGraphic[3];
     public void ShowMarker(bool visible) => entry.gameObject.SetActive(visible);
     private TextMeshProUGUI heading, message, status, marker;
-    private RawImage portrait;
-    private TextMeshProUGUI chapter;
+    private RectTransform storyCard;
     private Button action, pause, exit;
     private RectTransform page, map;
     private ScrollRect scroll;
@@ -49,11 +48,15 @@ public sealed class LighthouseEcho : JournalView
         page.anchorMax = Vector2.one;
         page.gameObject.AddComponent<Image>().color = Navy;
         panel = Rect(page, "Journal", 900, 1200, 0, 0);
-        portrait = Rect(panel, "Mira", 296, 296, -276, 300).gameObject.AddComponent<RawImage>();
+        Color shade = Navy;
+        shade.a = 0.86f;
+        storyCard = Bar(panel, 860, 340, 302, shade);
+        Bar(storyCard, 828, 2, -170, Teal);
+        var portrait = Rect(storyCard, "Mira", 320, 320, -265, 0).gameObject.AddComponent<RawImage>();
         portrait.texture = miraPortrait;
         portrait.raycastTarget = false;
-        chapter = Label(panel, "TALE    /    MIRA", 400, 30, 504);
-        chapter.rectTransform.anchoredPosition = new Vector2(156, 400);
+        var chapter = Label(storyCard, "TALE    /    MIRA", 0, 30, 480);
+        chapter.rectTransform.anchoredPosition = new Vector2(164, 102);
         chapter.alignment = TextAlignmentOptions.Left;
         chapter.color = Teal;
         heading = Label(panel, "LIGHTHOUSE ECHO", 489, 62);
@@ -204,14 +207,18 @@ public sealed class LighthouseEcho : JournalView
     {
         bool story = phase == Phase.Story || phase == Phase.Complete;
         bool stamped = ProgressData.EchoBest >= 0;
-        portrait.gameObject.SetActive(story);
-        chapter.gameObject.SetActive(story);
-        message.rectTransform.anchoredPosition = story ? new Vector2(156, 282) : new Vector2(0, 320);
-        message.rectTransform.sizeDelta = new Vector2(story ? 504 : 820, 220);
+        storyCard.gameObject.SetActive(story);
+        if (story) ShowSea(page);
+        else HideSea();
+        heading.rectTransform.anchoredPosition = Vector2.up * (story ? 546 : 489);
+        status.rectTransform.anchoredPosition = Vector2.down * (story ? 202 : 138);
+        ((RectTransform)action.transform).anchoredPosition = Vector2.down * (story ? 316 : 264);
+        message.rectTransform.anchoredPosition = story ? new Vector2(164, 276) : new Vector2(0, 320);
+        message.rectTransform.sizeDelta = new Vector2(story ? 480 : 820, 220);
         message.fontSize = story ? 34 : 40;
         message.alignment = story ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
         pause.gameObject.SetActive(!story);
-        ((RectTransform)exit.transform).anchoredPosition = Vector2.down * (story ? 407 : 550);
+        ((RectTransform)exit.transform).anchoredPosition = Vector2.down * (story ? 459 : 550);
         pause.GetComponent<ButtonContent>().Label.text = paused ? "RESUME" : "PAUSE";
         action.gameObject.SetActive(!paused && (story || phase == Phase.Miss || phase == Phase.Repeat));
         action.GetComponent<ButtonContent>().Label.text = story ?
@@ -255,7 +262,7 @@ public sealed class LighthouseEcho : JournalView
         for (int i = 0; i < lights.Length; i++)
         {
             var lamp = lights[i];
-            lamp.rectTransform.anchoredPosition = new Vector2((i - 1) * 260, story ? 28 : 79);
+            lamp.rectTransform.anchoredPosition = new Vector2((i - 1) * 260, story ? -16 : 79);
             lamp.Lit = active == i;
             lamp.Stamped = story && i == 1;
             lamp.SetVerticesDirty();

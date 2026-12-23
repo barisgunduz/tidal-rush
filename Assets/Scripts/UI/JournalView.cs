@@ -11,6 +11,40 @@ public abstract class JournalView : MonoBehaviour
     protected TMP_FontAsset headingFont, bodyFont;
     protected RectTransform panel;
 
+    private Image journalSea;
+
+    protected void ShowSea(RectTransform overlay)
+    {
+        if (!journalSea)
+        {
+            var sea = Rect(overlay, "JournalSea", 0, 0, 0, 0);
+            sea.SetAsFirstSibling();
+            sea.pivot = new Vector2(1, 0.5f);
+            journalSea = sea.gameObject.AddComponent<Image>();
+            journalSea.sprite = transform.Find("Lighthouse").GetComponent<Image>().sprite;
+            journalSea.raycastTarget = false;
+            journalSea.color = new Color(1, 1, 1, 0.58f);
+            var fit = sea.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectRatio = journalSea.sprite.rect.width / journalSea.sprite.rect.height;
+            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        }
+        journalSea.gameObject.SetActive(true);
+    }
+
+    protected static RectTransform Bar(Transform parent, float width, float height, float y, Color color)
+    {
+        var bar = Rect(parent, "Line", width, height, 0, y);
+        var image = bar.gameObject.AddComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        return bar;
+    }
+
+    protected void HideSea()
+    {
+        if (journalSea) journalSea.gameObject.SetActive(false);
+    }
+
     protected static RectTransform Rect(Transform parent, string id, float w, float h, float x, float y)
     {
         var rect = new GameObject(id, typeof(RectTransform)).GetComponent<RectTransform>();
