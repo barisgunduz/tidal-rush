@@ -13,7 +13,7 @@ public abstract class JournalView : MonoBehaviour
 
     private Image journalSea;
 
-    protected void ShowSea(RectTransform overlay)
+    protected void ShowSea(RectTransform overlay, string background = "Lighthouse")
     {
         if (!journalSea)
         {
@@ -21,7 +21,7 @@ public abstract class JournalView : MonoBehaviour
             sea.SetAsFirstSibling();
             sea.pivot = new Vector2(1, 0.5f);
             journalSea = sea.gameObject.AddComponent<Image>();
-            journalSea.sprite = transform.Find("Lighthouse").GetComponent<Image>().sprite;
+            journalSea.sprite = overlay.parent.Find(background).GetComponent<Image>().sprite;
             journalSea.raycastTarget = false;
             journalSea.color = new Color(1, 1, 1, 0.58f);
             var fit = sea.gameObject.AddComponent<AspectRatioFitter>();

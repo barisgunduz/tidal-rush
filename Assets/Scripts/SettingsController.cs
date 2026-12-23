@@ -52,17 +52,6 @@ public class SettingsController : MonoBehaviour
     {
         // Reset clears the selection but must preserve the destination of Back.
         openedFromMap = LevelSelection.MapScrollPosition.HasValue;
-        if (resetProgressConfirmPanel)
-        {
-            resetProgressConfirmPanel.GetComponent<Image>().color = HexColor("0F1420");
-            var warning = resetProgressConfirmPanel.transform.Find("SafeArea/Subtext").GetComponent<TextMeshProUGUI>();
-            warning.text = "Clear progress, records, card backs,\nbadges and journal pages?";
-            warning.rectTransform.sizeDelta = new Vector2(500, 70);
-            warning.fontSize = 26;
-            warning.color = HexColor("E8ECF4");
-            ((RectTransform)resetProgressConfirmYesButton.transform).anchoredPosition = new Vector2(-90, -96);
-            ((RectTransform)resetProgressConfirmNoButton.transform).anchoredPosition = new Vector2(90, -96);
-        }
         if (backButton != null)
         {
             backButton.onClick.AddListener(OnBackClicked);
@@ -118,6 +107,9 @@ public class SettingsController : MonoBehaviour
 
         HideResetProgressConfirm();
         HideQuitConfirm();
+        ConfirmationDialog.Bind(resetProgressConfirmPanel, resetProgressButton,
+            resetProgressConfirmYesButton, resetProgressConfirmNoButton, reset: true);
+        ConfirmationDialog.Bind(quitConfirmPanel, quitButton, quitConfirmYesButton, quitConfirmNoButton);
     }
 
     private void SetupPreference(Toggle toggle, TextMeshProUGUI state,

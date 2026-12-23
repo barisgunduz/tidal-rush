@@ -92,7 +92,10 @@ public sealed class LevelMapController : MonoBehaviour
 
         // Journal controls clone this button and replace its text over a solid fill.
         // Keep the light ink local to the map's transparent frame.
-        play.Label.text = $"<color=#E8ECF4>{play.Label.text}</color>";
+        play.Label.text = $"<color=#E8ECF4>{play.Label.text} {selectedLevel}</color>";
+        play.Label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 166);
+        play.Label.fontSize = retry && selectedLevel >= 10 ? 30 : 32;
+        back.Label.fontSize = 38;
         LayoutNavigationButton(back, Vector2.left);
         LayoutNavigationButton(play, Vector2.right);
     }
@@ -100,7 +103,6 @@ public sealed class LevelMapController : MonoBehaviour
     private static void LayoutNavigationButton(ButtonContent content, Vector2 iconSide)
     {
         // The arrow, triangle and retry sprites include transparent padding.
-        content.Label.fontSize = 38;
         content.Label.rectTransform.anchoredPosition = -iconSide * 26;
         content.Icon.rectTransform.sizeDelta = new Vector2(56, 56);
         content.Icon.rectTransform.anchoredPosition = iconSide * (content.Label.preferredWidth * 0.5f + 12);

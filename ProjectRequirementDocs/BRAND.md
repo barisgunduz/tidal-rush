@@ -99,6 +99,14 @@ Vertical rhythm between major screen sections (for example between a panel and t
 
 Start with these layout values and shared prefabs. Adjust composition for safe areas, accessibility and demonstrated usability improvements. Document deliberate changes to shared measurements here before applying them across screens.
 
+## Collection, help and confirmations
+
+Use the [Stage 12.5 captures](Stage12/README.md) for the secondary screens. Keep the lighthouse behind the content and darken the reading area. Use an underline for the current collection tab and a frame for the selected back. Keep IN USE visible on the equipped back even while another is selected.
+
+The map uses a second 181-unit ring around the current node. Retain the 136-unit touch circle. Use 32 units for numbered PLAY and RETRY actions, reducing RETRY to 30 for two digits. Keep the title of LOGBOOK stable. Add NEW PAGE underneath when an invitation is available.
+
+Use three rows of three lesson tiles. Each tile measures 264 by 192 units. Use 30-unit labels and 27 for Chart the Channel. Confirmation buttons reuse the source screen's slate artwork at 630 or 828 units. Use 38-unit action labels, teal for CANCEL and off-white for the named action. Allow the warning to wrap and inspect the rendered lines.
+
 ## Background and Logo Assets
 Two illustration assets were produced externally (via AI design tools) and approved as the visual direction, both live under Assets/Art:
 - Main Menu uses `Assets/Art/Backgrounds/bg_menu_harbor.png`. Keep the lens at 808, 483 pixels from the upper left of the 941 × 1672 painting. MenuHarbor draws the beam and reflections separately and keeps the lens in frame during cropping. Reduced motion holds the light, water and logo still.

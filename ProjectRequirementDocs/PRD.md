@@ -68,7 +68,7 @@ Completing all four sequences earns the harbor stamp. The lowest replay count is
 | 29 | 48 | 4 × 5 | 10 | 2 | 0°, 90°, 180°, 270° |
 | 30 | 95 | 6 × 7 | 21 | 1 | 0°, 90°, 180°, 270° |
 
-[VoyageRoute](../Assets/Scripts/VoyageRoute.cs) defines stable IDs, goals and regional endings. Each passage visits three regions in five-stop chapters. Practice is untimed and unranked. At stop 8 either matching or Chart the Channel opens 9. Keep the better star result for the stop. The chart awards three for a clean crossing, two with at most one extra preview and one otherwise. It never writes matching records.
+[VoyageRoute](../Assets/Scripts/VoyageRoute.cs) defines stable IDs, goals and regional endings. Each passage visits three regions in five-stop chapters. Practice is untimed and unranked. At rest stops, practice deals four pairs. PRACTICE COMPLETE shows matched pairs, level, moves and misses. Hide the star row, clock and record line. TRY AGAIN repeats practice at the same stop. LEVEL MAP leaves without saving a result. At stop 8 either matching or Chart the Channel opens 9. Keep the better star result for the stop. The chart awards three for a clean crossing, two with at most one extra preview and one otherwise. It never writes matching records.
 
 ## Stars and local progress
 
@@ -104,7 +104,7 @@ Completion percentage is the number of completed levels divided by the catalog s
 
 MainMenu shows PLAY at level 1 and CONTINUE after unlocking level 2. Both clear any pending level selection and open LevelMap. A win unlocks the next level up to level 30. The win panel shows the round result. CONTINUE and LEVEL MAP return to the map. When a new level opens, its lock shrinks, the path lights up and the ring pulses once. The final win shows GAME COMPLETE, total stars and a choice of LEVEL MAP or MAIN MENU. A loss shows the level, pairs left, matches found, best matches and moves. RETRY immediately shuffles the same board with a fresh clock and hints. LEVEL MAP and BACK TO MENU remain available. LEVEL MAP focuses the attempted level and offers RETRY for that board. Previous wins, stars and unlocks are preserved.
 
-LevelMap normally focuses the highest unlocked level within the scroll limits. A teal route connects unlocked levels. Gray segments lead to locked levels. Completed nodes show a check and their best stars. A white ring and a teal CURRENT marker identify the selected level, including a previously completed level selected for retry. After the final win the map focuses the last node, shows its check and hides the marker. Tapping an unlocked node starts that board without changing the highest unlocked level. PLAY starts the highest unlocked board.
+LevelMap normally focuses the highest unlocked level within the scroll limits. A teal route connects unlocked levels. Gray segments lead to locked levels. Completed nodes show a check and their best stars. A double ring and the CURRENT marker identify the selected level, including a previously completed level selected for retry. After the final win the map focuses the last node, shows its check and hides the marker. Tapping an unlocked node opens its board or route choices without changing the highest unlocked level. PLAY and RETRY include the selected level number. LOGBOOK keeps its name when an unread invitation is available. NEW PAGE opens the invited entry and disappears after viewing it. Turning invitations off preserves access to the journal.
 
 ## Current navigation acceptance criteria
 
@@ -122,7 +122,7 @@ The [level map](Screenshots/SS7%20-%20Level%20Map.png) is available from both re
 
 Opening level 15 and completing it are separate milestones. A saved win on level 15 unlocks level 16 and retains the first voyage seal. For example, with level 10 unlocked, replaying level 3 must leave levels 1 through 10 available even after a restart.
 
-The win panel shows personal records. Their presentation on the map is planned.
+The win panel shows personal records. The map also provides access through COLLECTION and RECORDS. Reset and quit confirmations name the action and offer CANCEL. Reset warns that progress cannot be recovered.
 
 ## Planned release requirements
 

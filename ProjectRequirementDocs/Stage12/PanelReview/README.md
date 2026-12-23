@@ -8,7 +8,7 @@ The left column shows the [previous controls](../Controls/README.md). The right 
 | Timeout | ![Previous timeout](../Controls/Loss.png) | ![Four of eight pairs found](LevelFailedPanel.png) |
 | Win | ![Previous win](../Controls/Win.png) | ![Three stars after retry](LevelCompletePanel.png) |
 
-The panels share a centered symbol, larger heading and upright anchor. The win panel keeps elapsed time, moves and records. The timeout panel keeps the remaining pair count and direct access to the map. Practice offers one map button.
+The panels share a centered symbol, larger heading and upright anchor. The win panel keeps elapsed time, moves and records. The timeout panel keeps the remaining pair count and direct access to the map. This capture predates the [practice summary and replay action](../Practice/Clean.png) introduced in 12.5.8.5.
 
 ## Combined Play Mode check
 

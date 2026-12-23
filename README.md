@@ -1,6 +1,6 @@
 # Tidal Rush
 
-Tidal Rush is a portrait memory game for mobile. Find every pair before time runs out. The first ten levels give you progressively less time. The last five add cards and rotated symbols, with more time for larger boards.
+Tidal Rush is a portrait memory game for mobile. Find every pair before time runs out. The first ten levels give you progressively less time. Later boards introduce larger grids and rotated symbols across two passages.
 
 ## Direction
 
@@ -8,7 +8,7 @@ The current 30-level build includes Rush, an offline logbook and two voyages thr
 
 Open **COLLECTION** on the map to preview and equip backs, see harbor badges or browse records. Unlock new backs at 15, 35, 60 and 90 stars. Equipping a back never spends stars.
 
-Choose **Settings** then **How to Play** for nine untimed exercises. Turn tips and map invitations on or off there. Skipping the first practice pair takes you straight to level 1.
+Choose **Settings** then **How to Play** for nine untimed exercises. Turn tips and map invitations on or off there. Skipping the first practice pair takes you straight to level 1 and switches off automatic tips.
 
 - **Settings > Reduce Motion** keeps the sea still and replaces flips, pulses and transitions with immediate feedback. Pair marks and time warnings remain visible. See the [stage 8 screen comparison](ProjectRequirementDocs/Stage8/README.md).
 
@@ -28,19 +28,21 @@ The first valid card or hint starts the clock. Click or tap two cards. A pair mu
 
 Levels 1 through 10 use a 4 × 4 board. Level 11 introduces 180° rotations and level 13 adds 90° and 270° rotations. The compass, shell and treasure map stay upright. See the [level table](ProjectRequirementDocs/PRD.md#level-progression) for all 30 boards, timers and hint allowances.
 
-**Hints** reveal a pair for 1.5 seconds without adding a move. Each round starts with three hints on levels 1 to 3, two on levels 4 to 6, 11 and 13, and one on all other levels. **Pause** freezes the timer, animations and pending reveals and blocks card selection.
+**Hints** reveal a pair for 1.5 seconds without adding a move. Levels 1 to 3 start with three hints. Later levels start with one or two. See the [level table](ProjectRequirementDocs/PRD.md#level-progression) for all 30 allowances. **Pause** freezes the timer, animations and pending reveals and blocks card selection.
+
+Practice at a rest stop uses four pairs without a timer. The summary shows pairs, moves and misses. Choose **TRY AGAIN** for another practice deal or **LEVEL MAP** to leave. Practice leaves stars and records unchanged.
 
 ## Progress and saves
 
 - Winning earns a star. Beat the move target for two and meet both the move and time targets for three. Results show your time, moves, bests and next goal. A newly unlocked level animates once on return to the map. Winning level 30 shows **GAME COMPLETE**, total stars out of 90 and a choice of **LEVEL MAP** or **MAIN MENU**.
 - When time runs out, review matches found, pairs left, best matches and moves. Choose **RETRY** to replay immediately or **LEVEL MAP** to return to the attempted level. **BACK TO MENU** exits directly to the main menu.
 - [ProgressData](Assets/Scripts/ProgressData.cs) stores the highest unlocked level in PlayerPrefs. Each level tracks best stars, fastest winning time and fewest moves in a win independently. Paused time is excluded. First-action records are stored separately from legacy times.
-- **Settings > Reset Progress** asks for confirmation before returning to level 1 and clearing stars, times, move and match records and the harbor stamp.
+- **Settings > Reset Progress** asks for confirmation before returning to level 1 and clearing stars, records, card backs, badges, stamps and journal pages. Preferences are retained.
 - **Settings** saves music, sound effects and optional vibration independently. Pause also controls music and effects. See the [soundtrack, source and test notes](ProjectRequirementDocs/AUDIO.md).
 
 ## Level map
 
-[LevelMap](Assets/Scenes/LevelMap.unity) normally focuses the highest unlocked level. Drag the route to see completed levels, best stars and locks. Tap any unlocked node to start that board. **PLAY** starts the highest unlocked level. After a loss, **RETRY** targets the attempted level even during a replay. The Settings back arrow restores the previous screen, including map position and retry selection. Reset clears that selection.
+[LevelMap](Assets/Scenes/LevelMap.unity) normally focuses the highest unlocked level. Drag the route to see completed levels, best stars and locks. Tap an unlocked node to open its board or route choices. The double ring marks the current target. **PLAY** and **RETRY** show the target level even when it scrolls out of view. **LOGBOOK** stays in place and shows **NEW PAGE** for a new invitation. After a loss, **RETRY** targets the attempted level even during a replay. The Settings back arrow restores the previous screen, including map position and retry selection. Reset clears that selection.
 
 ## Project guide
 
@@ -55,6 +57,7 @@ The game uses C#, URP 2D, the new Input System and TextMeshPro with Manrope SDF 
 
 ## Documentation
 
+- [Stage 12.5 review](ProjectRequirementDocs/Stage12/README.md) links the updated screens, regression checks and open device tests.
 - [Roadmap](ProjectRequirementDocs/ROADMAP.md) lists milestones, release decisions and the next task.
 - [Voyage design](ProjectRequirementDocs/VOYAGE.md) covers pacing, activities, stories, rewards, commercial safeguards and playtests.
 - [Backlog](ProjectRequirementDocs/BACKLOG.md) tracks implementation status, known issues and manual checks.

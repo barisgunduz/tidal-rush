@@ -163,9 +163,9 @@ public class GameManager : MonoBehaviour
     private void Start()
     {
         Random.InitState(System.Environment.TickCount);
+        practice = LevelSelection.Practice;
         WireEndScreenButtons();
         SetupPauseToggles();
-        practice = LevelSelection.Practice;
         if (practice) rushEnabled = false;
         currentLevel = LevelSelection.ConsumeOrContinue();
         stop = VoyageRoute.At(currentLevel);
@@ -188,7 +188,7 @@ public class GameManager : MonoBehaviour
         directRetryButton.onClick.AddListener(OnRetryClicked);
         if (continueButton != null)
         {
-            continueButton.onClick.AddListener(OnContinueClicked);
+            continueButton.onClick.AddListener(practice ? OnRetryClicked : OnContinueClicked);
         }
 
         if (levelMapLink != null)
@@ -811,8 +811,6 @@ public class GameManager : MonoBehaviour
 
         if (practice)
         {
-            personalBest.text = "Practice complete";
-            starGoal.text = "No stars or records saved";
             ShowLevelComplete();
             return;
         }
@@ -885,11 +883,6 @@ public class GameManager : MonoBehaviour
             if (newRecord) StartCoroutine(VoyageMotion.Accent(personalBest.transform, 0.32f));
         }
 
-        if (levelCompleteTimeText != null)
-        {
-            levelCompleteTimeText.text = practice ? "FREE" : FormatFinishTime(elapsedSeconds);
-        }
-
         if (levelCompleteLevelText != null)
         {
             levelCompleteLevelText.text = currentLevel.ToString();
@@ -900,24 +893,13 @@ public class GameManager : MonoBehaviour
             levelCompleteMovesText.text = moveCount.ToString();
         }
 
-        UpdateLevelCompleteStars();
-
         if (practice)
         {
-            continueButton.GetComponent<ButtonContent>().Label.text = "LEVEL MAP";
-            levelMapLink.gameObject.SetActive(false);
+            ShowPracticeResults();
         }
-        else if (currentLevel == LevelCatalog.Instance.Count)
+        else
         {
-            ProgressSummary summary = ProgressData.GetSummary();
-            winHeading.text = "GAME";
-            winSubtitle.text = $"All home    {summary.TotalStars} / {summary.MaxStars} stars";
-            continueButton.GetComponent<ButtonContent>().Label.text = "LEVEL MAP";
-            levelMapLink.GetComponentInChildren<TextMeshProUGUI>().text = "MAIN MENU";
-        }
-        else if (stop.Ending != null || distinction)
-        {
-            winSubtitle.text = stop.Ending ?? "Bonus goal complete";
+            ShowRankedResults();
         }
 
         if (endScreenBackground != null)
@@ -928,6 +910,51 @@ public class GameManager : MonoBehaviour
         if (gameplayHud != null)
         {
             gameplayHud.SetActive(false);
+        }
+    }
+
+    private void ShowPracticeResults()
+    {
+        winHeading.text = "PRACTICE";
+        int misses = moveCount - matchCount;
+        winSubtitle.text = misses switch
+        {
+            0 => "Every move was a match",
+            1 => "All pairs found with one miss",
+            _ => $"All pairs found with {misses} misses"
+        };
+        levelCompleteStar1.transform.parent.gameObject.SetActive(false);
+        var stats = (RectTransform)levelCompleteTimeText.transform.parent;
+        stats.Find("TimeRemainingLabel").GetComponent<TextMeshProUGUI>().text = "PAIRS MATCHED";
+        levelCompleteTimeText.text = $"{matchCount} / {pairCount}";
+        stats.anchoredPosition = Vector2.down * 8;
+        starGoal.text = "Practice does not save stars or records";
+        starGoal.rectTransform.anchoredPosition = Vector2.down * 196;
+        personalBest.gameObject.SetActive(false);
+
+        var replay = continueButton.GetComponent<ButtonContent>();
+        replay.SetContent(directRetryButton.GetComponent<ButtonContent>().Icon.sprite, "TRY AGAIN");
+        replay.GetComponent<RectTransform>().anchoredPosition = Vector2.down * 344;
+        levelMapLink.GetComponent<RectTransform>().anchoredPosition = Vector2.down * 492;
+    }
+
+    private void ShowRankedResults()
+    {
+        if (levelCompleteTimeText != null)
+            levelCompleteTimeText.text = FormatFinishTime(elapsedSeconds);
+        UpdateLevelCompleteStars();
+
+        if (currentLevel == LevelCatalog.Instance.Count)
+        {
+            ProgressSummary summary = ProgressData.GetSummary();
+            winHeading.text = "GAME";
+            winSubtitle.text = $"All home    {summary.TotalStars} / {summary.MaxStars} stars";
+            continueButton.GetComponent<ButtonContent>().Label.text = "LEVEL MAP";
+            levelMapLink.GetComponentInChildren<TextMeshProUGUI>().text = "MAIN MENU";
+        }
+        else if (stop.Ending != null || distinction)
+        {
+            winSubtitle.text = stop.Ending ?? "Bonus goal complete";
         }
     }
 
@@ -1031,7 +1058,7 @@ public class GameManager : MonoBehaviour
 
     private void OnRetryClicked()
     {
-        if (leavingRound || !roundEnded || !LevelSelection.TrySelect(currentLevel)) return;
+        if (leavingRound || !roundEnded || !LevelSelection.TrySelect(currentLevel, practice)) return;
         LeaveRound("MainGame");
     }
 

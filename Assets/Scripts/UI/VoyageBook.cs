@@ -15,8 +15,26 @@ public sealed partial class VoyageBook : JournalView
     private System.Action<int,bool> launch;
     private int index, filter, initialStars;
     private bool expanded;
-    private RectTransform invitation;
-    private int invitationStop;
+    private TextMeshProUGUI logLabel;
+    private int invitationIndex = -1;
+
+    private RectTransform MapLink(string id, float x)
+    {
+        var link = Rect(map, id, 244, 100, x, -178);
+        link.anchorMin = link.anchorMax = new Vector2(0.5f, 1);
+        Bar(link, 244, 84, 0, CardBacks.Designs[0].Paper);
+        Bar(link, 244, 3, -42, Teal);
+        return link;
+    }
+
+    private bool HasInvitation => invitationIndex >= 0 && ProgressData.Stories &&
+        !ProgressData.Has(LogPage.All[invitationIndex].Stop, ProgressData.Seen);
+
+    private void RefreshLogLink()
+    {
+        logLabel.text = HasInvitation ? "LOGBOOK\n<size=24>NEW PAGE</size>" : "LOGBOOK";
+        logLabel.color = HasInvitation ? Teal : White;
+    }
 
     public void Bind(RectTransform safe, Button play, Button back, TMP_FontAsset font,
         ScrollRect list, LighthouseEcho signal, System.Action<int,bool> start)
@@ -39,27 +57,27 @@ public sealed partial class VoyageBook : JournalView
         channel = gameObject.AddComponent<ChartChannel>();
         channel.Bind(root, play, back, Close, () => launch(8,false));
         overlay.gameObject.SetActive(false);
-        var log = Rect(map, "Logbook", 184,88,365,-188);
-        log.anchorMin = log.anchorMax = new Vector2(0.5f,1);
-        Label(log,"LOGBOOK",0,28,184).color = Teal;
-        Tap(log, () => { filter = 0; Browse(0); });
-        var collection = Rect(map,"Collection",254,88,-365,-188);
-        collection.anchorMin = collection.anchorMax = new Vector2(0.5f,1);
-        Label(collection,"COLLECTION",0,28,254).color = Teal;
-        Tap(collection,OpenCollection);
+        var heading = map.Find("MapHeading");
+        heading.Find("LeftRule").gameObject.SetActive(false);
+        heading.Find("RightRule").gameObject.SetActive(false);
+        ((RectTransform)heading).anchoredPosition = Vector2.down * 178;
+        var collection = MapLink("Collection", -324);
+        Label(collection, "COLLECTION", 0, 31, 236);
+        Tap(collection, OpenCollection);
+
+        var log = MapLink("Logbook", 324);
+        logLabel = Label(log, "LOGBOOK", 0, 31, 236);
+        logLabel.rectTransform.sizeDelta = new Vector2(236, 84);
         int last = ProgressData.GetUnlockedLevel();
         if (!ProgressData.Cleared(last)) last--;
-        int chapter = System.Array.FindIndex(LogPage.All, p => p.Stop == last);
-        if (chapter >= 0 && last >= 5 && !ProgressData.Has(last, ProgressData.Seen))
+        if (last >= 5) invitationIndex = System.Array.FindIndex(LogPage.All, p => p.Stop == last);
+        RefreshLogLink();
+        Tap(log, () =>
         {
-            invitationStop = last;
-            invitation = Rect(map,"MiraNote",220,88,365,-188);
-            invitation.anchorMin = invitation.anchorMax = new Vector2(0.5f,1);
-            Label(invitation,last % 5 == 0 ? "PORT LOG" : "MIRA",0,28,220).color = Teal;
-            Tap(invitation, () => { index = chapter; filter = 0; Browse(0); });
-            invitation.gameObject.SetActive(ProgressData.Stories);
-            log.gameObject.SetActive(!ProgressData.Stories);
-        }
+            if (HasInvitation) index = invitationIndex;
+            filter = 0;
+            Browse(0);
+        });
 
         if (ProgressData.NewWaters)
         {
@@ -196,11 +214,7 @@ public sealed partial class VoyageBook : JournalView
         if (found)
         {
             ProgressData.Mark(p.Stop, ProgressData.Seen);
-            if (invitation && p.Stop == invitationStop)
-            {
-                invitation.gameObject.SetActive(false);
-                map.Find("Logbook").gameObject.SetActive(true);
-            }
+            RefreshLogLink();
             if (expanded) ProgressData.Mark(p.Stop, ProgressData.Read);
             Label(panel,expanded ? p.Copy : p.Copy.Split('.')[0] + ".",128,34,824,true);
             if (expanded && p.Source.Length > 0)
@@ -235,9 +249,7 @@ public sealed partial class VoyageBook : JournalView
         {
             ProgressData.Stories = !ProgressData.Stories;
             if (echo) echo.ShowMarker(ProgressData.Stories);
-            if (invitation) invitation.gameObject.SetActive(ProgressData.Stories &&
-                !ProgressData.Has(invitationStop, ProgressData.Seen));
-            if (invitation) map.Find("Logbook").gameObject.SetActive(!invitation.gameObject.activeSelf);
+            RefreshLogLink();
             Draw();
         },600);
         Action("LEVEL MAP",-582,Close);

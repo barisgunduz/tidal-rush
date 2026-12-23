@@ -2,6 +2,8 @@
 
 18 December 2026. Standalone Unity Editor. Scripted checks use the separate test save. Human sessions are pending.
 
+See the [Stage 12.5 review](Stage12/README.md) for current layouts and regression checks. The original captures below document the first implementation.
+
 ## Screen review
 
 - [Settings](Stage12/set12.png) keeps navigation, sound, motion and vibration in place. HOW TO PLAY opens a [lesson index](Stage12/menu12.png) with tips and encounter controls.

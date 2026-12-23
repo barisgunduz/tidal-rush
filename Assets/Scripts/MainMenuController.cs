@@ -46,6 +46,7 @@ public class MainMenuController : MonoBehaviour
         }
 
         HideQuitConfirm();
+        ConfirmationDialog.Bind(quitConfirmPanel, quitButton, quitConfirmYesButton, quitConfirmNoButton);
         UpdateContinueLabel();
         Transform menu = continueButton.transform.parent;
         SettingsGlyph.Attach(settingsButton.transform.Find("Icon").GetComponent<Image>());

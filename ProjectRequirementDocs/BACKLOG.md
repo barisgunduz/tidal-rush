@@ -26,11 +26,11 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 | Difficulty | The [level table](PRD.md#level-progression) lists all 30 boards. The first flip or hint starts the clock. The timer reaches 28 seconds on level 10 and rises to 95 seconds on level 15. Larger boards and rotations begin on level 11. |
 | HUD | The HUD shows level, time, moves and matches. The countdown turns orange and pulses in the last five seconds. |
 | Local saves | ProgressData stores the highest unlocked level and each level's best stars, fastest win, fewest moves and best partial match count in PlayerPrefs. Reset clears all records and restores level 1. Sound preferences are separate. |
-| Navigation | Main menu PLAY or CONTINUE opens LevelMap. Tap an unlocked node to start its board or use PLAY for the highest unlocked level. A win unlocks the next level up to 30. Regular wins lead to the map. The final win offers the map or main menu. After a loss, Retry starts the same board immediately. Level Map selects the attempted level for Retry. Back to Menu exits directly. |
+| Navigation | Main menu PLAY or CONTINUE opens LevelMap. Tap an unlocked node for its board or route choices. The numbered PLAY or RETRY action identifies the target. A win unlocks the next level up to 30. Regular wins lead to the map. The final win offers the map or main menu. After a loss, Retry starts the same board immediately. Level Map selects the attempted level for Retry. Back to Menu exits directly. |
 
 ## Session checkpoint
 
-**18 December 2026.** Stage 12 guidance and help are implemented. See [screen review and open player checks](STAGE12.md).
+**23 December 2026.** The [Stage 12.5 review](Stage12/README.md) covers the updated screens and Standalone regression checks. The [player observation sheet](STAGE12.md#observer-sheet-for-123) remains open.
 
 | Stage | Implemented |
 |---|---|
@@ -42,6 +42,7 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 | 10 | Two passages through three regions, practice, 30 stops, 90 stars, Chart the Channel, the stop 8 fork and offline pages. |
 | 11 | Five card backs, six port badges, harbor pennants, equipment and records. No commerce in the game. |
 | 12 | Untimed first pair, optional one-time tips, nine replayable lessons and map invitation preferences. |
+| 12.5 | Updated controls, menus, HUD, results, map, collection, journal, guide, practice summary and confirmations. |
 
 ### Open checks
 
@@ -94,9 +95,9 @@ Device and cold restart checks remain open. See the [audio review](AUDIO.md) for
 | 6 | Implemented | Quit confirmation is available from MainMenu and Settings. |
 | 7 | Review on device | Check icon readability on the largest boards. |
 | 25 | Verified in Play Mode | Pause freezes scaled time for flips, match pulses, hints and mismatches. Resume and leaving the paused scene restore the previous time scale. The timer advanced normally in a new round after returning through MainMenu. |
-| 26 | Verified in Play Mode | Levels 1 to 3 grant 3 hints, 4 to 6, 11 and 13 grant 2, and all others grant 1. A hint reveals a random face-down pair for 1.5 seconds without adding a move. At zero the button dims and disables. Pause preserves the reveal. Timeout cancels it. |
+| 26 | Verified in Play Mode | The [level table](PRD.md#level-progression) lists the allowance at each stop. Levels 1 to 3 grant three hints. Later levels grant one or two. A hint reveals a random face-down pair for 1.5 seconds without adding a move. At zero the button dims and disables. Pause preserves the reveal. Timeout cancels it. |
 | 27 | Implemented, balance pending | [Star scoring](PRD.md#stars-and-local-progress) uses time and move efficiency. The result shows this run's rating, next goal and personal records. ProgressData keeps the highest rating. |
-| 28 | Map implemented | [LevelMap](../Assets/Scenes/LevelMap.unity) follows [SS7](Screenshots/SS7%20-%20Level%20Map.png) with a live star total, scrollable route, node states and automatic focus. The main menu opens the map. Unlocked nodes start their boards. Both result panels offer a return to the map. |
+| 28 | Map implemented | [LevelMap](../Assets/Scenes/LevelMap.unity) follows [SS7](Screenshots/SS7%20-%20Level%20Map.png) with a live star total, scrollable route, node states and automatic focus. The main menu opens the map. Unlocked nodes open boards or route choices. Both result panels offer a return to the map. |
 | 29 | Implemented | Settings and Pause share persistent SFX and music preferences. Settings also provides optional vibration. |
 
 ### Visual design

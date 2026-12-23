@@ -20,6 +20,7 @@ public sealed class LevelNodeUI : MonoBehaviour, ICanvasRaycastFilter
     private static readonly Color LockedColor = new Color32(139, 147, 167, 255);
     private Color unlockedRingColor;
     private Color unlockedLabelColor;
+    private Image currentRing;
     private Action<int> onSelected;
     public int LevelNumber { get; private set; }
 
@@ -40,6 +41,7 @@ public sealed class LevelNodeUI : MonoBehaviour, ICanvasRaycastFilter
         ((RectTransform)completionBadge.transform).sizeDelta = new Vector2(42, 42);
 
         levelLabel.fontSize = 54;
+        levelLabel.rectTransform.sizeDelta = new Vector2(110, 80);
         levelLabel.rectTransform.anchoredPosition = Vector2.up * 10;
         foreach (Image star in stars)
             star.rectTransform.sizeDelta = new Vector2(24, 24);
@@ -56,6 +58,16 @@ public sealed class LevelNodeUI : MonoBehaviour, ICanvasRaycastFilter
         lockIcon.SetActive(!unlocked);
         completionBadge.SetActive(completed);
         currentMarker.SetActive(current);
+        if (current && !currentRing)
+        {
+            currentRing = Instantiate(ring, ring.transform.parent);
+            currentRing.name = "CurrentRing";
+            currentRing.transform.SetSiblingIndex(ring.transform.GetSiblingIndex());
+            currentRing.rectTransform.sizeDelta = Vector2.one * 181;
+            currentRing.color = unlockedRingColor;
+            currentRing.raycastTarget = false;
+        }
+        if (currentRing) currentRing.gameObject.SetActive(current);
         nodeGlow.gameObject.SetActive(unlocked);
         nodeGlow.rectTransform.sizeDelta = Vector2.one * (current ? 260 : 224);
         Color glow = unlockedRingColor;

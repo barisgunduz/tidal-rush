@@ -49,6 +49,7 @@ public sealed class PlayGuide : JournalView
         overlay.anchorMin = Vector2.zero;
         overlay.anchorMax = Vector2.one;
         overlay.gameObject.AddComponent<Image>().color = Navy;
+        ShowSea(overlay, begin == null ? "Background" : "Lighthouse");
         if (begin == null) Menu();
         else StartLesson(Topic.Match);
     }
@@ -85,6 +86,7 @@ public sealed class PlayGuide : JournalView
         panel = Rect(overlay,"Lesson",900,1300,0,0);
         Label(panel,caption,588,30).color = Teal;
         Label(panel,title,500,56);
+        Bar(panel, 828, 2, 438, Teal);
         LateUpdate();
     }
 
@@ -96,31 +98,68 @@ public sealed class PlayGuide : JournalView
 
     private void Link(string title, int x, int y, UnityEngine.Events.UnityAction action)
     {
-        var link = Rect(panel,title,420,114,x,y);
-        Label(link,title,0,35,420).color = Teal;
+        var link = Rect(panel,title,404,104,x,y);
+        Bar(link,404,96,0,CardBacks.Designs[0].Paper);
+        Label(link,title,0,33,398).color = Teal;
         Tap(link,action);
+    }
+
+    private void LessonTile(Topic lesson)
+    {
+        int i = (int)lesson;
+        var tile = Rect(panel, Titles[i], 264, 192, (i%3-1)*282, 310-i/3*210);
+        Bar(tile, 264, 192, 0, CardBacks.Designs[0].Paper);
+        var icon = Rect(tile, "Icon", 180, 84, 0, 36);
+        if (lesson == Topic.Match || lesson == Topic.Marked)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var card = Rect(icon, "Pair", 60, 72, side*36, 0);
+                var face = Art(card, CardBacks.Instance.Card, 60);
+                face.rectTransform.sizeDelta = card.sizeDelta;
+                face.color = lesson == Topic.Marked ? Teal : White;
+                Art(card, CardBacks.Instance.Emblem(4), 42).color = Navy;
+            }
+        }
+        else if (lesson == Topic.Echo || lesson == Topic.Chart || lesson == Topic.Stars)
+        {
+            if (lesson == Topic.Chart)
+                for (int j = -1; j <= 1; j++)
+                    Lamp(icon, 0, j*54, j == 0 ? 19 : -13, 56).Lit = j == 0;
+            else
+            {
+                var lamp = Lamp(icon, lesson == Topic.Echo ? 1 : 0, 0, 0, 94);
+                lamp.Stamped = lesson == Topic.Echo;
+                lamp.Lit = lesson == Topic.Stars;
+                if (lamp.Lit) Label(icon, "3", 0, 40, 70).color = Navy;
+            }
+        }
+        else
+        {
+            int emblem = lesson switch { Topic.Rush => 3, Topic.Preview => 1, Topic.Turns => 0, _ => 4 };
+            Art(icon, CardBacks.Instance.Emblem(emblem), 82).color = Teal;
+        }
+        Label(tile, Titles[i], -51, lesson == Topic.Chart ? 27 : 30, 256);
+        Tap(tile, () => StartLesson(lesson));
     }
 
     private void Menu()
     {
         Page("HOW TO PLAY","PRACTICE    /    NO TIMER OR RECORDS");
-        for (int i=0; i<Titles.Length; i++)
-        {
-            var lesson = (Topic)i;
-            Link(Titles[i],i==8 ? 0 : i%2==0 ? -220 : 220,360-i/2*123,() => StartLesson(lesson));
-        }
-        Link(ProgressData.Tips ? "Tips   ON" : "Tips   OFF",-220,-282,() =>
+        for (int i=0; i<Titles.Length; i++) LessonTile((Topic)i);
+        Bar(panel, 828, 2, -240, Teal);
+        Link(ProgressData.Tips ? "Tips   ON" : "Tips   OFF",-212,-322,() =>
         {
             ProgressData.Tips = !ProgressData.Tips;
             Menu();
         });
-        Link(ProgressData.Stories ? "Encounters   ON" : "Encounters   OFF",220,-282,() =>
+        Link(ProgressData.Stories ? "Encounters   ON" : "Encounters   OFF",212,-322,() =>
         {
             ProgressData.Stories = !ProgressData.Stories;
             Menu();
         });
-        Label(panel,"Map invites can be hidden. Games stay in Logbook.",-390,30);
-        ButtonAt("SETTINGS",-540,Close);
+        Label(panel,"Both games stay in Logbook when invites are off.",-430,30);
+        ButtonAt("SETTINGS",-565,Close);
     }
 
     private void StartLesson(Topic lesson)
@@ -132,7 +171,10 @@ public sealed class PlayGuide : JournalView
         showing = topic is Topic.Preview or Topic.Marked or Topic.Echo or Topic.Chart;
         Array.Clear(found,0,found.Length);
         Page(Titles[(int)topic],begin == null ? "PRACTICE    /    NO TIMER" : "FIRST PAIR    /    NO TIMER");
-        message = Label(panel,"",330,37,834,true);
+        Color shade = Navy;
+        shade.a = 0.86f;
+        Bar(panel, 828, 188, 342, shade);
+        message = Label(panel,"",342,36,788,true);
         if (topic == Topic.Stars) Stars();
         else if (topic is Topic.Echo or Topic.Chart) Signals();
         else Cards();
@@ -146,8 +188,8 @@ public sealed class PlayGuide : JournalView
             ButtonAt(done ? "PLAY LEVEL 1" : "SKIP TIPS",-480,Close);
             return;
         }
-        Link("Try again",-220,-494,() => StartLesson(topic));
-        Link("All lessons",220,-494,Menu);
+        Link("Try again",-212,-478,() => StartLesson(topic));
+        Link("All lessons",212,-478,Menu);
         ButtonAt("SETTINGS",-605,Close);
     }
 
@@ -206,6 +248,7 @@ public sealed class PlayGuide : JournalView
                 showing = false;
                 Paint();
                 panel.Find("HIDE CARDS").gameObject.SetActive(false);
+                message.text = topic == Topic.Preview ? "Find both waves." : "Find the two anchors.";
             });
         else if (topic == Topic.Rush)
             Label(panel,"In play, a final pair ends the round immediately.",-345,30);

@@ -2,7 +2,7 @@
 
 This is the active plan from stage 6 onward. [Backlog](BACKLOG.md) records what runs today. [PRD](PRD.md) describes the shipped-to-repository rules and [Voyage design](VOYAGE.md) defines the proposed changes. The [original review](codex-analysis.md) preserves the completed stages 1 through 5 and earlier ideas. The new numbering replaces its open checklist.
 
-**Stage 9 is playable.** See the [audio inventory and checks](AUDIO.md) for source files and remaining hardware tests. See the [visual review](Stage8/README.md) for Editor captures, measured frame intervals and device limitations. [Evidence and remaining tests](BALANCE.md) distinguish scripted checks from human observations. Player feedback on Rush and the encounter is still needed before accepting the design. Physical touchscreen checks also remain open.
+**The 30-level build includes the [Stage 12.5 interface updates](Stage12/README.md).** See the [audio inventory and checks](AUDIO.md) for source files and remaining hardware tests. See the [visual review](Stage8/README.md) for Editor captures, measured frame intervals and device limitations. [Evidence and remaining tests](BALANCE.md) distinguish scripted checks from human observations. Player feedback on Rush and the encounter is still needed before accepting the design. Physical touchscreen checks also remain open.
 
 ## Release choices
 
@@ -13,7 +13,7 @@ This is the active plan from stage 6 onward. [Backlog](BACKLOG.md) records what 
 | V1.1 | A daily chart, a third side game, more stories and an optional one-time cosmetic pack | Require stable saves and evidence players value returning and collecting |
 | V2.0 | A relaxed voyage, an endless expedition and new waters | Choose expansion order from playtests. Evaluate cloud saves, Game Center and Android separately |
 
-The first ten levels are a test slice. An upgrade must never shrink the current 15-level catalog. Keep the existing 15 playable during development.
+The first ten levels remain a test slice. The current catalog contains 30 levels. Preserve existing progress and unlocked content across upgrades.
 
 ## Stage 6. Fair rounds and fast retry
 
@@ -71,6 +71,12 @@ See [screen review and observer sheet](STAGE12.md). Scripted checks passed for b
 - [x] 12.1 Refine the first two taps, first mismatch and first Rush using contextual guidance. Let returning players bypass guidance.
 - [x] 12.2 Teach each new rule in one practice example. Add a replayable help page and an encounters toggle.
 - [ ] 12.3 Test with new and returning players, including players using reduced motion or sound off. Remove interruptions that obscure the next action.
+
+### Stage 12.5. Interface review
+
+- [x] 12.5.1 through 12.5.7. Update typography, controls, menu, gameplay, level map, round results, pause and settings.
+- [x] 12.5.8.1 through 12.5.8.7. Review collection, records, journal, Mira, lessons, practice results, map navigation and confirmations.
+- [x] 12.5.8.8. Record the [Standalone regression pass and remaining checks](Stage12/README.md).
 
 ## Stage 13. Validation and release decision
 
