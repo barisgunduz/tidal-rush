@@ -30,7 +30,22 @@ The status below reflects code, serialized assets and Editor references. Play Mo
 
 ## Session checkpoint
 
-**23 December 2026.** The [Stage 12.5 review](Stage12/README.md) covers the updated screens and Standalone regression checks. The [player observation sheet](STAGE12.md#observer-sheet-for-123) remains open.
+**23 December 2026.** Stage 12.5.8.8 is complete. Commit `b5bb28e` was pushed to GitHub and verified on `master`. The [Standalone regression pass](Stage12/README.md) covered all 30 boards. Scripted play earned 90 stars across 321 pairs. All 190 test preference fields matched the original snapshot after restoration.
+
+**24 December 2026.** Both Manrope SDF assets were backed up, verified and restored to `b5bb28e`. The local versions contained 1,925 extra Regular pairs, 1,410 extra SemiBold pairs and four extra ligatures per font. At 941 × 1672 in Standalone Play Mode, all 63 labels across LevelMap, MainMenu and Settings had matching horizontal character positions and advances to three decimal places. Neither run reported overflow. Small pixel differences remained. Other screens and devices were outside this comparison.
+
+Further Play Mode checks included collection tabs, the guide, gameplay and pause. Unity regenerated 286 Regular and 1,246 SemiBold pairs in memory relative to Git. All matched backed-up pairs at four decimal places. Both files stayed clean after leaving Play Mode. The original disk write trigger remains unknown. Dynamic font settings remain unchanged.
+
+### Manual Manrope check before committing
+
+After staging, run `node Tools/check-manrope.cjs` from the repository root. The [read-only check](../Tools/check-manrope.cjs) exits with 0 when neither SDF asset is staged and 1 when either needs review. It reports recognized additions to the pair and ligature tables separately from other changes. It cannot determine intent. No Git hook runs it automatically.
+
+Inspect `git diff --cached -- Assets/Fonts/Manrope` before including font edits. For accidental additions, unstage only the affected file with `git reset HEAD -- "Assets/Fonts/Manrope/Manrope-Regular SDF.asset"` or the corresponding SemiBold path. This preserves the working copy. Rerun the check. Preserve a copy before discarding local changes.
+
+### Start here next session
+
+1. Run [new and returning player sessions](STAGE12.md#observer-sheet-for-123) and [balance comparisons](BALANCE.md). Include muted and reduced motion sessions. The scripted results establish functional coverage only.
+2. Continue with [Stage 13](ROADMAP.md#stage-13-validation-and-release-decision) for device, save and performance checks. Keep the Editor on Standalone until a real iOS build is requested.
 
 | Stage | Implemented |
 |---|---|
